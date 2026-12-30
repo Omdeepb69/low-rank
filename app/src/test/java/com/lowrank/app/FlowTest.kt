@@ -132,6 +132,12 @@ class FlowTest {
         rule.waitForIdle()
     }
 
+    @Test fun enterLeadsToTheNextBlank() {
+        val b = content.session("first-function").blocks; val i = b.indexOfFirst { it.k == "fill" }; val done = org.json.JSONObject(); (0 until i).filter { b[it].k == "predict" }.forEach { done.put("$it", "0") }
+        store.set("welcomed", "1"); Learner(content, store) { now }.saveProgress(Store.Progress("first-function", i, 0, now, done.toString())); open(Route.Session("first-function"))
+        rule.onNodeWithContentDescription("Blank 1").performScrollTo().performClick(); rule.onNodeWithContentDescription("Blank 1").performImeAction(); rule.waitForIdle(); rule.onNodeWithContentDescription("Blank 2").assertIsFocused()
+    }
+
     @Test fun halfAnAnswerSurvivesLeaving() {
         val m = content.core.sessions.first { x -> content.session(x.id).blocks.any { it.k == "reflect" } }; val i = content.session(m.id).blocks.indexOfFirst { it.k == "reflect" }
         val done = org.json.JSONObject(); content.session(m.id).blocks.take(i).forEachIndexed { n, b -> if (b.k in com.lowrank.app.ui.screens.Step.ASKS) done.put("$n", "0") }; store.set("welcomed", "1"); Learner(content, store) { now }.saveProgress(Store.Progress(m.id, i, 0, now, done.toString()))

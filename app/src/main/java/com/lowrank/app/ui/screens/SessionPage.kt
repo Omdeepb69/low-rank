@@ -294,7 +294,7 @@ private fun Fill(st: Step, check: () -> Unit) {
         b.blanks.indices.forEach { i ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Say("${i + 1}", Type.codeBold, k.act, Modifier.width(26.dp))
-                Entry(st.text[i], { st.type(i, it) }, Modifier.weight(1f), if (b.blanks[i].any { it.isEmpty() }) "what belongs here? (may be empty)" else "what belongs here?", Type.code, label = "Blank ${i + 1}", onDone = check)
+                Entry(st.text[i], { st.type(i, it) }, Modifier.weight(1f), if (b.blanks[i].any { it.isEmpty() }) "what belongs here? (may be empty)" else "what belongs here?", Type.code, label = "Blank ${i + 1}", next = i < b.blanks.size - 1, onDone = check)
                 if (st.marks[i] != 0) { val ok = st.marks[i] != 2; Say(if (ok) "\u2713" else "\u2717", Type.codeBold, if (st.marks[i] == 3) k.muted else if (ok) k.good else k.bad, Modifier.padding(start = 12.dp)) }
             }
         }
@@ -334,7 +334,7 @@ private fun Shapes(st: Step, check: () -> Unit) {
                 Box(Modifier.horizontalScroll(rememberScrollState())) { BasicText(remember(r, k) { codeInk(r.src, k) }, style = Type.code.copy(color = k.text), softWrap = false) }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                     if (closed) { ShapeText(r.dims); Say(if (m == 3) "  this is the shape" else "  \u2713", Type.small, if (m == 3) k.muted else k.good) }
-                    else { Entry(st.text[i], { st.type(i, it) }, Modifier.weight(1f), "its shape, like 2, 3", Type.codeBold, label = "Shape ${i + 1}", onDone = check); if (m == 2) Say("\u2717", Type.codeBold, k.bad, Modifier.padding(start = 12.dp)) }
+                    else { Entry(st.text[i], { st.type(i, it) }, Modifier.weight(1f), "its shape, like 2, 3", Type.codeBold, label = "Shape ${i + 1}", next = i < st.rows.size - 1, onDone = check); if (m == 2) Say("\u2717", Type.codeBold, k.bad, Modifier.padding(start = 12.dp)) }
                 }
             }
         }

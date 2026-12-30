@@ -63,6 +63,16 @@ W, H = size()
 DENSITY = int(re.findall(r"\d+", sh("wm density"))[-1])
 
 
+def picture(*how):
+    """A screenshot. Emulators sometimes return an empty one."""
+    for _ in range(6):
+        raw = adb("exec-out", "screencap", *how, binary=True)
+        if len(raw) > 5000:
+            return raw
+        time.sleep(1)
+    raise RuntimeError("the emulator gives no screenshots")
+
+
 def keyboard():
     """Top edge of the keyboard as seen on the screen, or the bottom of the screen when it is closed.
 
@@ -70,7 +80,7 @@ def keyboard():
     """
     if "mInputShown=true" not in sh("dumpsys input_method | grep mInputShown"):
         return H
-    raw = adb("exec-out", "screencap", binary=True)
+    raw = picture()
     pw, ph = int.from_bytes(raw[:4], "little"), int.from_bytes(raw[4:8], "little")
     head = len(raw) - pw * ph * 4
     x = pw // 2 - int(pw * .485)
@@ -94,7 +104,7 @@ def shot(name):
     global shots
     shots += 1
     open("%s/%03d.xml" % (OUT, shots), "w").write(adb("exec-out", "cat", "/sdcard/w.xml"))
-    open("%s/%03d-%s.png" % (OUT, shots, re.sub(r"\W+", "-", name)[:40]), "wb").write(adb("exec-out", "screencap", "-p", binary=True))
+    open("%s/%03d-%s.png" % (OUT, shots, re.sub(r"\W+", "-", name)[:40]), "wb").write(picture("-p"))
 
 
 class Missing(Exception):
@@ -108,7 +118,7 @@ def say(*a):
 def swipe(up=True, part=.38):
     a, b = int(H * (.5 + part / 2)), int(H * (.5 - part / 2))
     if keyboard() < H:
-        a, b = int(H * .42), int(H * .2)
+        a, b = int(H * .36), int(H * .18)   # above the bar, and above the tips some keyboards show
     sh("input swipe %d %d %d %d 260" % ((W // 2, a, W // 2, b) if up else (W // 2, b, W // 2, a)))
     time.sleep(.7)
 
@@ -220,6 +230,12 @@ def lesson(sid):
             bar("Check")
         elif k == "fill":
             for j, v in enumerate(b["blanks"]):
+                if j == 1:                            # the Enter key leads to the next blank
+                    sh("input keyevent 66")
+                    time.sleep(1.2)
+                    f = [x for x in screen() if x.field and x.focus]
+                    if not f or f[0].text == b["blanks"][0][0]:
+                        raise Missing("Enter did not lead to the next blank: %s" % f)
                 type_in(find("Blank %d" % (j + 1)), v[0], "Check")
             bar("Check")
         elif k == "shapes":

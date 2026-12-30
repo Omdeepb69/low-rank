@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -144,8 +146,8 @@ fun Slide(name: String, value: Float, range: ClosedFloatingPointRange<Float>, mo
 }
 
 @Composable
-fun Entry(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, hint: String = "", style: TextStyle = Type.body, single: Boolean = true, label: String = hint, onDone: () -> Unit = {}) {
-    val k = ink
+fun Entry(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, hint: String = "", style: TextStyle = Type.body, single: Boolean = true, label: String = hint, next: Boolean = false, onDone: () -> Unit = {}) {
+    val k = ink; val focus = LocalFocusManager.current
     val src = remember { MutableInteractionSource() }; val on by src.collectIsFocusedAsState()
     // The system only keeps the cursor in view. Keep the whole field clear of the keyboard and the bar above it.
     val view = remember { BringIntoViewRequester() }; val d = LocalDensity.current; val ime = WindowInsets.ime.getBottom(d); var box by remember { mutableStateOf(IntSize.Zero) }
@@ -153,8 +155,8 @@ fun Entry(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifi
     BasicTextField(value, onChange, modifier.bringIntoViewRequester(view).onSizeChanged { box = it }.heightIn(min = 48.dp).semantics { contentDescription = label }.clip(Corner).background(k.raised).border(if (on) 2.dp else 1.dp, if (on) k.act else k.line, Corner).padding(horizontal = 14.dp, vertical = 12.dp),
         interactionSource = src,
         textStyle = style.copy(color = k.text), cursorBrush = SolidColor(k.act), singleLine = single,
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = !single, keyboardType = KeyboardType.Text, imeAction = if (single) ImeAction.Done else ImeAction.Default),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = !single, keyboardType = KeyboardType.Text, imeAction = if (!single) ImeAction.Default else if (next) ImeAction.Next else ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }, onNext = { focus.moveFocus(FocusDirection.Down) }),
         decorationBox = { inner -> Box { if (value.isEmpty()) Say(hint, style, k.muted); inner() } })
 }
 
