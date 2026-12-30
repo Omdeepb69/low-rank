@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -113,16 +114,17 @@ fun SessionScreen(id: String) {
     val total = run.total
     // Item 0 is the title, so step i is item i + 1.
     val list = rememberLazyListState(initialFirstVisibleItemIndex = if (run.step in 1 until total) run.step + 1 else 0)
-    val focus = LocalFocusManager.current
+    val focus = LocalFocusManager.current; val keys = LocalSoftwareKeyboardController.current
+    fun closeKeyboard() { keys?.hide(); focus.clearFocus() }   // Android 8 keeps it open when only the focus goes
     LaunchedEffect(Unit) { if (session.blocks.any { it.k == "code" && !it.slow }) s.lab.warm() }
     DisposableEffect(run) { onDispose { run.keep() } }
     val i = run.now; val st = run.at(i)
     LaunchedEffect(st.text.toList(), st.picks.toList()) { delay(500); run.keep() }
     // These run after the new step is laid out. Scrolling before that would stop short of it.
     val first = remember(run) { intArrayOf(run.step) }
-    LaunchedEffect(run.step) { if (first[0] != run.step) { first[0] = run.step; focus.clearFocus(); withFrameNanos {}; list.animateScrollToItem(run.step + 1) } }
+    LaunchedEffect(run.step) { if (first[0] != run.step) { first[0] = run.step; closeKeyboard(); withFrameNanos {}; list.animateScrollToItem(run.step + 1) } }
     LaunchedEffect(i, st.tries, st.picks.size, st.open, st.over) {
-        if (st.over) focus.clearFocus()
+        if (st.over || st.open) closeKeyboard()
         if (st.tries == 0 && !st.over && !st.open) return@LaunchedEffect
         withFrameNanos {}; withFrameNanos {}
         // Feedback appears at the end of a step. Bring it into view.

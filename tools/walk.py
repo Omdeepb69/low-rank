@@ -252,6 +252,10 @@ def lesson(sid):
             type_in(find(lambda n: n.field), "because the slope is one", "Compare")
             bar("Compare")
             tap("Yes")
+        if k in ("number", "fill", "shapes", "reflect"):
+            time.sleep(.8)
+            if keyboard() < H:
+                raise Missing("the keyboard stays open after the answer")
         shot("%s-%d-%s" % (sid, i + 1, k))
         if k == "text" and i + 1 < len(blocks) and blocks[i + 1]["k"] == "code":
             continue                                  # a text and its program share one page
