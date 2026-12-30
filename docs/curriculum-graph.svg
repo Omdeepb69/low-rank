@@ -1,0 +1,490 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 920" font-family="monospace" font-size="12"><rect width="1150" height="920" fill="#0B1630"/>
+<text x="221.0" y="102" fill="#9AA6BF" transform="rotate(-50 221.0 102)">Python</text>
+<text x="283.0" y="102" fill="#9AA6BF" transform="rotate(-50 283.0 102)">Mathematics</text>
+<text x="345.0" y="102" fill="#9AA6BF" transform="rotate(-50 345.0 102)">Networks</text>
+<text x="407.0" y="102" fill="#9AA6BF" transform="rotate(-50 407.0 102)">PyTorch</text>
+<text x="469.0" y="102" fill="#9AA6BF" transform="rotate(-50 469.0 102)">Training</text>
+<text x="531.0" y="102" fill="#9AA6BF" transform="rotate(-50 531.0 102)">Vision</text>
+<text x="593.0" y="102" fill="#9AA6BF" transform="rotate(-50 593.0 102)">Sequences</text>
+<text x="655.0" y="102" fill="#9AA6BF" transform="rotate(-50 655.0 102)">Transformers</text>
+<text x="717.0" y="102" fill="#9AA6BF" transform="rotate(-50 717.0 102)">LLMs</text>
+<text x="779.0" y="102" fill="#9AA6BF" transform="rotate(-50 779.0 102)">Generative</text>
+<text x="841.0" y="102" fill="#9AA6BF" transform="rotate(-50 841.0 102)">Multimodal</text>
+<text x="903.0" y="102" fill="#9AA6BF" transform="rotate(-50 903.0 102)">GPU</text>
+<text x="965.0" y="102" fill="#9AA6BF" transform="rotate(-50 965.0 102)">Distributed</text>
+<text x="1027.0" y="102" fill="#9AA6BF" transform="rotate(-50 1027.0 102)">Inference</text>
+<text x="1089.0" y="102" fill="#9AA6BF" transform="rotate(-50 1089.0 102)">Research</text>
+<text x="180" y="129.0" fill="#EDE7EE" text-anchor="end">Shapes</text>
+<text x="180" y="159.0" fill="#EDE7EE" text-anchor="end">Weighted sums</text>
+<text x="180" y="189.0" fill="#EDE7EE" text-anchor="end">Views</text>
+<text x="180" y="219.0" fill="#EDE7EE" text-anchor="end">Composition</text>
+<text x="180" y="249.0" fill="#EDE7EE" text-anchor="end">Local slope</text>
+<text x="180" y="279.0" fill="#EDE7EE" text-anchor="end">Chain rule</text>
+<text x="180" y="309.0" fill="#EDE7EE" text-anchor="end">Step downhill</text>
+<text x="180" y="339.0" fill="#EDE7EE" text-anchor="end">Running averages</text>
+<text x="180" y="369.0" fill="#EDE7EE" text-anchor="end">Scores to chances</text>
+<text x="180" y="399.0" fill="#EDE7EE" text-anchor="end">Surprise</text>
+<text x="180" y="429.0" fill="#EDE7EE" text-anchor="end">Sampling</text>
+<text x="180" y="459.0" fill="#EDE7EE" text-anchor="end">Keeping scale</text>
+<text x="180" y="489.0" fill="#EDE7EE" text-anchor="end">Identity paths</text>
+<text x="180" y="519.0" fill="#EDE7EE" text-anchor="end">Gates</text>
+<text x="180" y="549.0" fill="#EDE7EE" text-anchor="end">Shared weights</text>
+<text x="180" y="579.0" fill="#EDE7EE" text-anchor="end">Meaning as direction</text>
+<text x="180" y="609.0" fill="#EDE7EE" text-anchor="end">Soft lookup</text>
+<text x="180" y="639.0" fill="#EDE7EE" text-anchor="end">Position</text>
+<text x="180" y="669.0" fill="#EDE7EE" text-anchor="end">Low rank</text>
+<text x="180" y="699.0" fill="#EDE7EE" text-anchor="end">Generalisation</text>
+<text x="180" y="729.0" fill="#EDE7EE" text-anchor="end">Predict the next</text>
+<text x="180" y="759.0" fill="#EDE7EE" text-anchor="end">Noise to data</text>
+<text x="180" y="789.0" fill="#EDE7EE" text-anchor="end">Finite digits</text>
+<text x="180" y="819.0" fill="#EDE7EE" text-anchor="end">Memory for compute</text>
+<text x="180" y="849.0" fill="#EDE7EE" text-anchor="end">Split and sync</text>
+<text x="180" y="879.0" fill="#EDE7EE" text-anchor="end">Measure</text>
+<rect x="192.0" y="202.0" width="58" height="26" fill="#D29343"><title>Functions and classes: 4 problems</title></rect>
+<rect x="192.0" y="172.0" width="58" height="26" fill="#F8A17B"><title>Indexing and slicing: 5 problems</title></rect>
+<rect x="192.0" y="112.0" width="58" height="26" fill="#687B3E"><title>Arrays and their shapes: 2 problems</title></rect>
+<rect x="192.0" y="142.0" width="58" height="26" fill="#9D892B"><title>From loops to vectorised code: 3 problems</title></rect>
+<rect x="192.0" y="412.0" width="58" height="26" fill="#687B3E"><title>Random numbers and seeds: 2 problems</title></rect>
+<rect x="192.0" y="772.0" width="58" height="26" fill="#687B3E"><title>Floating-point numbers: 2 problems</title></rect>
+<rect x="192.0" y="802.0" width="58" height="26" fill="#687B3E"><title>Counting time and memory: 2 problems</title></rect>
+<rect x="192.0" y="832.0" width="58" height="26" fill="#687B3E"><title>Processes, threads and loaders: 2 problems</title></rect>
+<rect x="192.0" y="862.0" width="58" height="26" fill="#3C6D56"><title>Testing numeric code: 1 problems</title></rect>
+<rect x="254.0" y="112.0" width="58" height="26" fill="#3C6D56"><title>Vectors, matrices, tensors: 1 problems</title></rect>
+<rect x="254.0" y="142.0" width="58" height="26" fill="#9D892B"><title>Matrix multiplication and einsum: 3 problems</title></rect>
+<rect x="254.0" y="562.0" width="58" height="26" fill="#9D892B"><title>Dot products, angles, projections: 3 problems</title></rect>
+<rect x="254.0" y="652.0" width="58" height="26" fill="#9D892B"><title>SVD, eigenvectors, PCA: 3 problems</title></rect>
+<rect x="254.0" y="202.0" width="58" height="26" fill="#3C6D56"><title>Functions of functions: 1 problems</title></rect>
+<rect x="254.0" y="232.0" width="58" height="26" fill="#9D892B"><title>Derivatives and gradients: 3 problems</title></rect>
+<rect x="254.0" y="262.0" width="58" height="26" fill="#687B3E"><title>Chain rule and Jacobians: 2 problems</title></rect>
+<rect x="254.0" y="292.0" width="58" height="26" fill="#9D892B"><title>Gradient descent and curvature: 3 problems</title></rect>
+<rect x="254.0" y="322.0" width="58" height="26" fill="#687B3E"><title>Exponential moving averages: 2 problems</title></rect>
+<rect x="254.0" y="412.0" width="58" height="26" fill="#687B3E"><title>Probability, expectation, variance: 2 problems</title></rect>
+<rect x="254.0" y="442.0" width="58" height="26" fill="#687B3E"><title>Variance of sums: 2 problems</title></rect>
+<rect x="254.0" y="742.0" width="58" height="26" fill="#687B3E"><title>Gaussians: 2 problems</title></rect>
+<rect x="254.0" y="352.0" width="58" height="26" fill="#687B3E"><title>Exponentials, logits, softmax: 2 problems</title></rect>
+<rect x="254.0" y="382.0" width="58" height="26" fill="#D29343"><title>Entropy, cross-entropy, KL: 4 problems</title></rect>
+<rect x="254.0" y="772.0" width="58" height="26" fill="#9D892B"><title>Stable algebra: 3 problems</title></rect>
+<rect x="254.0" y="682.0" width="58" height="26" fill="#687B3E"><title>Estimation, bias and variance: 2 problems</title></rect>
+<rect x="316.0" y="142.0" width="58" height="26" fill="#3C6D56"><title>The linear layer: 1 problems</title></rect>
+<rect x="316.0" y="232.0" width="58" height="26" fill="#3C6D56"><title>Activation functions: 1 problems</title></rect>
+<rect x="316.0" y="202.0" width="58" height="26" fill="#687B3E"><title>Multilayer networks: 2 problems</title></rect>
+<rect x="316.0" y="352.0" width="58" height="26" fill="#3C6D56"><title>Classification heads: 1 problems</title></rect>
+<rect x="316.0" y="382.0" width="58" height="26" fill="#3C6D56"><title>Loss functions: 1 problems</title></rect>
+<rect x="316.0" y="262.0" width="58" height="26" fill="#687B3E"><title>Backpropagation by hand: 2 problems</title></rect>
+<rect x="316.0" y="292.0" width="58" height="26" fill="#3C6D56"><title>Training a network: 1 problems</title></rect>
+<rect x="316.0" y="112.0" width="58" height="26" fill="#3C6D56"><title>Batches: 1 problems</title></rect>
+<rect x="316.0" y="442.0" width="58" height="26" fill="#687B3E"><title>Initialisation: 2 problems</title></rect>
+<rect x="316.0" y="472.0" width="58" height="26" fill="#3C6D56"><title>Residual connections: 1 problems</title></rect>
+<rect x="316.0" y="502.0" width="58" height="26" fill="#3C6D56"><title>Networks that switch: 1 problems</title></rect>
+<rect x="316.0" y="682.0" width="58" height="26" fill="#3C6D56"><title>Overfitting and splits: 1 problems</title></rect>
+<rect x="316.0" y="652.0" width="58" height="26" fill="#3C6D56"><title>Bottlenecks and autoencoders: 1 problems</title></rect>
+<rect x="378.0" y="112.0" width="58" height="26" fill="#3C6D56"><title>Tensors: 1 problems</title></rect>
+<rect x="378.0" y="172.0" width="58" height="26" fill="#9D892B"><title>Strides, views, contiguity: 3 problems</title></rect>
+<rect x="378.0" y="142.0" width="58" height="26" fill="#3C6D56"><title>matmul, bmm, einsum in PyTorch: 1 problems</title></rect>
+<rect x="378.0" y="232.0" width="58" height="26" fill="#687B3E"><title>requires_grad and backward: 2 problems</title></rect>
+<rect x="378.0" y="262.0" width="58" height="26" fill="#D29343"><title>The autograd engine: 4 problems</title></rect>
+<rect x="378.0" y="202.0" width="58" height="26" fill="#3C6D56"><title>nn.Module: 1 problems</title></rect>
+<rect x="378.0" y="562.0" width="58" height="26" fill="#3C6D56"><title>nn.Embedding: 1 problems</title></rect>
+<rect x="378.0" y="382.0" width="58" height="26" fill="#687B3E"><title>Losses in PyTorch: 2 problems</title></rect>
+<rect x="378.0" y="292.0" width="58" height="26" fill="#F8A17B"><title>The training loop: 5 problems</title></rect>
+<rect x="378.0" y="412.0" width="58" height="26" fill="#3C6D56"><title>Dataset and DataLoader: 1 problems</title></rect>
+<rect x="378.0" y="772.0" width="58" height="26" fill="#3C6D56"><title>dtypes and autocast: 1 problems</title></rect>
+<rect x="378.0" y="802.0" width="58" height="26" fill="#687B3E"><title>What autograd stores: 2 problems</title></rect>
+<rect x="378.0" y="592.0" width="58" height="26" fill="#3C6D56"><title>scaled_dot_product_attention: 1 problems</title></rect>
+<rect x="378.0" y="532.0" width="58" height="26" fill="#687B3E"><title>The same model in JAX: 2 problems</title></rect>
+<rect x="378.0" y="862.0" width="58" height="26" fill="#3C6D56"><title>Hooks and debugging: 1 problems</title></rect>
+<rect x="440.0" y="322.0" width="58" height="26" fill="#D29343"><title>Momentum, RMSProp, Adam, AdamW: 4 problems</title></rect>
+<rect x="440.0" y="292.0" width="58" height="26" fill="#3C6D56"><title>Learning-rate schedules: 1 problems</title></rect>
+<rect x="440.0" y="442.0" width="58" height="26" fill="#9D892B"><title>Normalisation layers: 3 problems</title></rect>
+<rect x="440.0" y="412.0" width="58" height="26" fill="#3C6D56"><title>Batch size and gradient noise: 1 problems</title></rect>
+<rect x="440.0" y="262.0" width="58" height="26" fill="#9D892B"><title>Clipping and accumulation: 3 problems</title></rect>
+<rect x="440.0" y="502.0" width="58" height="26" fill="#3C6D56"><title>Dropout: 1 problems</title></rect>
+<rect x="440.0" y="682.0" width="58" height="26" fill="#9D892B"><title>Regularisation: 3 problems</title></rect>
+<rect x="440.0" y="772.0" width="58" height="26" fill="#3C6D56"><title>Mixed precision and loss scaling: 1 problems</title></rect>
+<rect x="440.0" y="802.0" width="58" height="26" fill="#3C6D56"><title>Where training memory goes: 1 problems</title></rect>
+<rect x="440.0" y="862.0" width="58" height="26" fill="#687B3E"><title>Reading a sick loss curve: 2 problems</title></rect>
+<rect x="502.0" y="112.0" width="58" height="26" fill="#3C6D56"><title>Image tensors: 1 problems</title></rect>
+<rect x="502.0" y="532.0" width="58" height="26" fill="#687B3E"><title>Convolution: 2 problems</title></rect>
+<rect x="502.0" y="142.0" width="58" height="26" fill="#3C6D56"><title>Channels, depthwise, 1x1: 1 problems</title></rect>
+<rect x="502.0" y="622.0" width="58" height="26" fill="#687B3E"><title>Receptive fields: 2 problems</title></rect>
+<rect x="502.0" y="322.0" width="58" height="26" fill="#687B3E"><title>Batch normalisation: 2 problems</title></rect>
+<rect x="502.0" y="472.0" width="58" height="26" fill="#3C6D56"><title>ResNet: 1 problems</title></rect>
+<rect x="502.0" y="202.0" width="58" height="26" fill="#3C6D56"><title>CNN architectures: 1 problems</title></rect>
+<rect x="502.0" y="562.0" width="58" height="26" fill="#3C6D56"><title>Transfer learning: 1 problems</title></rect>
+<rect x="502.0" y="682.0" width="58" height="26" fill="#687B3E"><title>Augmentation: 2 problems</title></rect>
+<rect x="502.0" y="172.0" width="58" height="26" fill="#687B3E"><title>Patchify: 2 problems</title></rect>
+<rect x="502.0" y="592.0" width="58" height="26" fill="#3C6D56"><title>Vision transformers: 1 problems</title></rect>
+<rect x="502.0" y="862.0" width="58" height="26" fill="#D29343"><title>Detection and segmentation: 4 problems</title></rect>
+<rect x="564.0" y="112.0" width="58" height="26" fill="#3C6D56"><title>Padding and variable length: 1 problems</title></rect>
+<rect x="564.0" y="562.0" width="58" height="26" fill="#3C6D56"><title>Word embeddings: 1 problems</title></rect>
+<rect x="564.0" y="712.0" width="58" height="26" fill="#687B3E"><title>Language modelling: 2 problems</title></rect>
+<rect x="564.0" y="382.0" width="58" height="26" fill="#3C6D56"><title>Perplexity: 1 problems</title></rect>
+<rect x="564.0" y="532.0" width="58" height="26" fill="#3C6D56"><title>Recurrent networks: 1 problems</title></rect>
+<rect x="564.0" y="262.0" width="58" height="26" fill="#687B3E"><title>Backpropagation through time: 2 problems</title></rect>
+<rect x="564.0" y="502.0" width="58" height="26" fill="#687B3E"><title>LSTM and GRU: 2 problems</title></rect>
+<rect x="564.0" y="472.0" width="58" height="26" fill="#3C6D56"><title>The cell state as a highway: 1 problems</title></rect>
+<rect x="564.0" y="592.0" width="58" height="26" fill="#3C6D56"><title>Encoder-decoder attention: 1 problems</title></rect>
+<rect x="626.0" y="592.0" width="58" height="26" fill="#687B3E"><title>Scaled dot-product attention: 2 problems</title></rect>
+<rect x="626.0" y="442.0" width="58" height="26" fill="#687B3E"><title>The square root and the norms: 2 problems</title></rect>
+<rect x="626.0" y="112.0" width="58" height="26" fill="#9D892B"><title>Multi-head attention: 3 problems</title></rect>
+<rect x="626.0" y="712.0" width="58" height="26" fill="#3C6D56"><title>Causal masking and the GPT objective: 1 problems</title></rect>
+<rect x="626.0" y="622.0" width="58" height="26" fill="#D29343"><title>Positional encodings: 4 problems</title></rect>
+<rect x="626.0" y="502.0" width="58" height="26" fill="#3C6D56"><title>The feed-forward block: 1 problems</title></rect>
+<rect x="626.0" y="472.0" width="58" height="26" fill="#3C6D56"><title>The residual stream: 1 problems</title></rect>
+<rect x="626.0" y="202.0" width="58" height="26" fill="#9D892B"><title>The transformer block: 3 problems</title></rect>
+<rect x="626.0" y="532.0" width="58" height="26" fill="#687B3E"><title>Encoders, decoders, weight tying: 2 problems</title></rect>
+<rect x="626.0" y="652.0" width="58" height="26" fill="#687B3E"><title>Shared and latent heads: 2 problems</title></rect>
+<rect x="626.0" y="802.0" width="58" height="26" fill="#687B3E"><title>Cheaper attention: 2 problems</title></rect>
+<rect x="688.0" y="562.0" width="58" height="26" fill="#687B3E"><title>Tokenisation: 2 problems</title></rect>
+<rect x="688.0" y="202.0" width="58" height="26" fill="#687B3E"><title>A GPT end to end: 2 problems</title></rect>
+<rect x="688.0" y="712.0" width="58" height="26" fill="#687B3E"><title>Pretraining data and packing: 2 problems</title></rect>
+<rect x="688.0" y="382.0" width="58" height="26" fill="#687B3E"><title>The pretraining loss: 2 problems</title></rect>
+<rect x="688.0" y="862.0" width="58" height="26" fill="#687B3E"><title>Scaling laws: 2 problems</title></rect>
+<rect x="688.0" y="292.0" width="58" height="26" fill="#3C6D56"><title>Fine-tuning: 1 problems</title></rect>
+<rect x="688.0" y="652.0" width="58" height="26" fill="#9D892B"><title>LoRA and QLoRA: 3 problems</title></rect>
+<rect x="688.0" y="352.0" width="58" height="26" fill="#687B3E"><title>Preferences and DPO: 2 problems</title></rect>
+<rect x="688.0" y="412.0" width="58" height="26" fill="#D29343"><title>Policy gradients, PPO, GRPO: 4 problems</title></rect>
+<rect x="688.0" y="502.0" width="58" height="26" fill="#9D892B"><title>Mixture of experts: 3 problems</title></rect>
+<rect x="688.0" y="622.0" width="58" height="26" fill="#3C6D56"><title>Longer context: 1 problems</title></rect>
+<rect x="688.0" y="682.0" width="58" height="26" fill="#9D892B"><title>Evaluating language models: 3 problems</title></rect>
+<rect x="750.0" y="562.0" width="58" height="26" fill="#3C6D56"><title>Latent spaces: 1 problems</title></rect>
+<rect x="750.0" y="412.0" width="58" height="26" fill="#3C6D56"><title>The reparameterisation trick: 1 problems</title></rect>
+<rect x="750.0" y="382.0" width="58" height="26" fill="#687B3E"><title>Variational autoencoders: 2 problems</title></rect>
+<rect x="750.0" y="292.0" width="58" height="26" fill="#687B3E"><title>GANs: 2 problems</title></rect>
+<rect x="750.0" y="262.0" width="58" height="26" fill="#3C6D56"><title>Normalising flows: 1 problems</title></rect>
+<rect x="750.0" y="742.0" width="58" height="26" fill="#9D892B"><title>Diffusion models: 3 problems</title></rect>
+<rect x="750.0" y="622.0" width="58" height="26" fill="#3C6D56"><title>Telling the network the time: 1 problems</title></rect>
+<rect x="750.0" y="472.0" width="58" height="26" fill="#687B3E"><title>The U-Net and DiT: 2 problems</title></rect>
+<rect x="750.0" y="712.0" width="58" height="26" fill="#687B3E"><title>Autoregressive images and VQ: 2 problems</title></rect>
+<rect x="750.0" y="322.0" width="58" height="26" fill="#3C6D56"><title>EMA weights: 1 problems</title></rect>
+<rect x="1060.0" y="742.0" width="58" height="26" fill="#687B3E"><title>Flow matching and fast samplers: 2 problems</title></rect>
+<rect x="812.0" y="562.0" width="58" height="26" fill="#687B3E"><title>Contrastive learning and CLIP: 2 problems</title></rect>
+<rect x="812.0" y="322.0" width="58" height="26" fill="#3C6D56"><title>Learning without labels: 1 problems</title></rect>
+<rect x="812.0" y="112.0" width="58" height="26" fill="#3C6D56"><title>One stream of tokens: 1 problems</title></rect>
+<rect x="812.0" y="592.0" width="58" height="26" fill="#3C6D56"><title>Cross-attention and connectors: 1 problems</title></rect>
+<rect x="812.0" y="202.0" width="58" height="26" fill="#3C6D56"><title>Building a vision-language model: 1 problems</title></rect>
+<rect x="812.0" y="742.0" width="58" height="26" fill="#3C6D56"><title>Text to image and guidance: 1 problems</title></rect>
+<rect x="874.0" y="832.0" width="58" height="26" fill="#3C6D56"><title>How a GPU executes: 1 problems</title></rect>
+<rect x="874.0" y="802.0" width="58" height="26" fill="#687B3E"><title>Memory hierarchy and the roofline: 2 problems</title></rect>
+<rect x="874.0" y="172.0" width="58" height="26" fill="#687B3E"><title>Layout and locality: 2 problems</title></rect>
+<rect x="874.0" y="142.0" width="58" height="26" fill="#3C6D56"><title>The cost of a matmul: 1 problems</title></rect>
+<rect x="874.0" y="772.0" width="58" height="26" fill="#687B3E"><title>Number formats in silicon: 2 problems</title></rect>
+<rect x="874.0" y="202.0" width="58" height="26" fill="#687B3E"><title>Fusion, Triton, torch.compile: 2 problems</title></rect>
+<rect x="874.0" y="592.0" width="58" height="26" fill="#9D892B"><title>FlashAttention: 3 problems</title></rect>
+<rect x="874.0" y="262.0" width="58" height="26" fill="#687B3E"><title>Activation checkpointing: 2 problems</title></rect>
+<rect x="874.0" y="862.0" width="58" height="26" fill="#3C6D56"><title>Profiling: 1 problems</title></rect>
+<rect x="936.0" y="832.0" width="58" height="26" fill="#3C6D56"><title>Data parallelism: 1 problems</title></rect>
+<rect x="936.0" y="532.0" width="58" height="26" fill="#687B3E"><title>Collectives: 2 problems</title></rect>
+<rect x="936.0" y="802.0" width="58" height="26" fill="#687B3E"><title>ZeRO and FSDP: 2 problems</title></rect>
+<rect x="936.0" y="112.0" width="58" height="26" fill="#3C6D56"><title>Tensor parallelism: 1 problems</title></rect>
+<rect x="936.0" y="202.0" width="58" height="26" fill="#3C6D56"><title>Pipeline parallelism: 1 problems</title></rect>
+<rect x="936.0" y="622.0" width="58" height="26" fill="#3C6D56"><title>Sequence parallelism: 1 problems</title></rect>
+<rect x="936.0" y="502.0" width="58" height="26" fill="#3C6D56"><title>Expert parallelism: 1 problems</title></rect>
+<rect x="936.0" y="862.0" width="58" height="26" fill="#3C6D56"><title>Choosing a parallel plan: 1 problems</title></rect>
+<rect x="998.0" y="712.0" width="58" height="26" fill="#687B3E"><title>Generation loops: 2 problems</title></rect>
+<rect x="998.0" y="352.0" width="58" height="26" fill="#687B3E"><title>Temperature, top-k, top-p: 2 problems</title></rect>
+<rect x="998.0" y="802.0" width="58" height="26" fill="#9D892B"><title>The KV cache: 3 problems</title></rect>
+<rect x="998.0" y="772.0" width="58" height="26" fill="#687B3E"><title>Quantisation: 2 problems</title></rect>
+<rect x="998.0" y="412.0" width="58" height="26" fill="#687B3E"><title>Speculative decoding: 2 problems</title></rect>
+<rect x="998.0" y="592.0" width="58" height="26" fill="#3C6D56"><title>Paged attention: 1 problems</title></rect>
+<rect x="998.0" y="832.0" width="58" height="26" fill="#3C6D56"><title>Serving many users: 1 problems</title></rect>
+<rect x="998.0" y="382.0" width="58" height="26" fill="#687B3E"><title>Distillation and pruning: 2 problems</title></rect>
+<rect x="998.0" y="562.0" width="58" height="26" fill="#687B3E"><title>Retrieval: 2 problems</title></rect>
+<rect x="1060.0" y="382.0" width="58" height="26" fill="#3C6D56"><title>Reading a paper: 1 problems</title></rect>
+<rect x="1060.0" y="112.0" width="58" height="26" fill="#687B3E"><title>Equations into shapes: 2 problems</title></rect>
+<rect x="1060.0" y="202.0" width="58" height="26" fill="#3C6D56"><title>Paper to module tree: 1 problems</title></rect>
+<rect x="1060.0" y="862.0" width="58" height="26" fill="#687B3E"><title>Experiments and ablations: 2 problems</title></rect>
+<rect x="1060.0" y="682.0" width="58" height="26" fill="#3C6D56"><title>Reproducing results: 1 problems</title></rect>
+<rect x="1060.0" y="502.0" width="58" height="26" fill="#687B3E"><title>State-space models: 2 problems</title></rect>
+<rect x="1060.0" y="442.0" width="58" height="26" fill="#3C6D56"><title>Transferring hyperparameters: 1 problems</title></rect>
+<rect x="1060.0" y="322.0" width="58" height="26" fill="#9D892B"><title>New optimisers: 3 problems</title></rect>
+<rect x="1060.0" y="292.0" width="58" height="26" fill="#3C6D56"><title>Developing an original idea: 1 problems</title></rect>
+<path d="M221,215Q226,200 221,185" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="221" cy="185" r="2.4" fill="#fff"/>
+<path d="M221,215Q234,170 221,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="221" cy="125" r="2.4" fill="#fff"/>
+<path d="M221,125Q216,140 221,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="221" cy="155" r="2.4" fill="#fff"/>
+<path d="M221,185Q226,170 221,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="221" cy="155" r="2.4" fill="#fff"/>
+<path d="M221,125Q176,275 221,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="221" cy="425" r="2.4" fill="#fff"/>
+<path d="M221,215Q136,500 221,785" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="221" cy="785" r="2.4" fill="#fff"/>
+<path d="M221,215Q131,515 221,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="221" cy="815" r="2.4" fill="#fff"/>
+<path d="M221,815Q216,830 221,845" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="221" cy="845" r="2.4" fill="#fff"/>
+<path d="M221,155Q113,515 221,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="221" cy="875" r="2.4" fill="#fff"/>
+<path d="M221,125Q252,134 283,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="125" r="2.4" fill="#fff"/>
+<path d="M283,125Q278,140 283,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="155" r="2.4" fill="#fff"/>
+<path d="M221,155Q252,164 283,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="155" r="2.4" fill="#fff"/>
+<path d="M283,155Q220,365 283,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="575" r="2.4" fill="#fff"/>
+<path d="M283,575Q270,620 283,665" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="665" r="2.4" fill="#fff"/>
+<path d="M221,215Q252,224 283,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="215" r="2.4" fill="#fff"/>
+<path d="M283,215Q278,230 283,245" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="245" r="2.4" fill="#fff"/>
+<path d="M283,245Q278,260 283,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="275" r="2.4" fill="#fff"/>
+<path d="M283,155Q265,215 283,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="275" r="2.4" fill="#fff"/>
+<path d="M283,245Q274,275 283,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="305" r="2.4" fill="#fff"/>
+<path d="M283,215Q265,275 283,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="335" r="2.4" fill="#fff"/>
+<path d="M221,425Q252,434 283,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="425" r="2.4" fill="#fff"/>
+<path d="M283,425Q278,440 283,455" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="455" r="2.4" fill="#fff"/>
+<path d="M283,455Q238,605 283,755" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="755" r="2.4" fill="#fff"/>
+<path d="M283,215Q260,290 283,365" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="365" r="2.4" fill="#fff"/>
+<path d="M283,425Q292,395 283,365" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="365" r="2.4" fill="#fff"/>
+<path d="M283,365Q278,380 283,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="395" r="2.4" fill="#fff"/>
+<path d="M221,785Q252,794 283,785" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="785" r="2.4" fill="#fff"/>
+<path d="M283,365Q220,575 283,785" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="785" r="2.4" fill="#fff"/>
+<path d="M283,425Q242,560 283,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="283" cy="695" r="2.4" fill="#fff"/>
+<path d="M283,155Q314,164 345,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="155" r="2.4" fill="#fff"/>
+<path d="M283,245Q314,254 345,245" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="245" r="2.4" fill="#fff"/>
+<path d="M345,155Q332,200 345,245" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="245" r="2.4" fill="#fff"/>
+<path d="M345,245Q350,230 345,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="215" r="2.4" fill="#fff"/>
+<path d="M283,365Q314,374 345,365" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="365" r="2.4" fill="#fff"/>
+<path d="M345,155Q314,260 345,365" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="365" r="2.4" fill="#fff"/>
+<path d="M283,395Q314,404 345,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="395" r="2.4" fill="#fff"/>
+<path d="M345,365Q340,380 345,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="395" r="2.4" fill="#fff"/>
+<path d="M283,275Q314,284 345,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="275" r="2.4" fill="#fff"/>
+<path d="M345,215Q336,245 345,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="275" r="2.4" fill="#fff"/>
+<path d="M345,395Q363,335 345,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="275" r="2.4" fill="#fff"/>
+<path d="M345,275Q340,290 345,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="305" r="2.4" fill="#fff"/>
+<path d="M283,305Q314,314 345,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="305" r="2.4" fill="#fff"/>
+<path d="M283,125Q314,134 345,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="125" r="2.4" fill="#fff"/>
+<path d="M345,155Q350,140 345,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="125" r="2.4" fill="#fff"/>
+<path d="M283,455Q314,464 345,455" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="455" r="2.4" fill="#fff"/>
+<path d="M345,215Q309,335 345,455" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="455" r="2.4" fill="#fff"/>
+<path d="M345,275Q314,380 345,485" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="485" r="2.4" fill="#fff"/>
+<path d="M345,455Q340,470 345,485" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="485" r="2.4" fill="#fff"/>
+<path d="M345,245Q304,380 345,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="515" r="2.4" fill="#fff"/>
+<path d="M283,695Q314,704 345,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="695" r="2.4" fill="#fff"/>
+<path d="M345,305Q286,500 345,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="695" r="2.4" fill="#fff"/>
+<path d="M283,665Q314,674 345,665" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="665" r="2.4" fill="#fff"/>
+<path d="M345,305Q291,485 345,665" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="345" cy="665" r="2.4" fill="#fff"/>
+<path d="M283,125Q345,144 407,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="125" r="2.4" fill="#fff"/>
+<path d="M407,125Q398,155 407,185" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="185" r="2.4" fill="#fff"/>
+<path d="M221,185Q314,213 407,185" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="185" r="2.4" fill="#fff"/>
+<path d="M283,155Q345,174 407,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="155" r="2.4" fill="#fff"/>
+<path d="M407,125Q402,140 407,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="155" r="2.4" fill="#fff"/>
+<path d="M283,245Q345,264 407,245" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="245" r="2.4" fill="#fff"/>
+<path d="M407,125Q389,185 407,245" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="245" r="2.4" fill="#fff"/>
+<path d="M407,245Q402,260 407,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="275" r="2.4" fill="#fff"/>
+<path d="M283,275Q345,294 407,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="275" r="2.4" fill="#fff"/>
+<path d="M221,215Q314,243 407,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="215" r="2.4" fill="#fff"/>
+<path d="M407,155Q398,185 407,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="215" r="2.4" fill="#fff"/>
+<path d="M345,215Q376,224 407,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="215" r="2.4" fill="#fff"/>
+<path d="M407,125Q340,350 407,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="575" r="2.4" fill="#fff"/>
+<path d="M407,215Q353,395 407,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="575" r="2.4" fill="#fff"/>
+<path d="M345,395Q376,404 407,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="395" r="2.4" fill="#fff"/>
+<path d="M407,125Q366,260 407,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="395" r="2.4" fill="#fff"/>
+<path d="M345,305Q376,314 407,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="305" r="2.4" fill="#fff"/>
+<path d="M407,215Q394,260 407,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="305" r="2.4" fill="#fff"/>
+<path d="M407,245Q398,275 407,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="305" r="2.4" fill="#fff"/>
+<path d="M407,395Q420,350 407,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="305" r="2.4" fill="#fff"/>
+<path d="M221,425Q314,453 407,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="425" r="2.4" fill="#fff"/>
+<path d="M407,125Q362,275 407,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="425" r="2.4" fill="#fff"/>
+<path d="M221,785Q314,813 407,785" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="785" r="2.4" fill="#fff"/>
+<path d="M407,125Q308,455 407,785" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="785" r="2.4" fill="#fff"/>
+<path d="M407,275Q326,545 407,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="815" r="2.4" fill="#fff"/>
+<path d="M655,605Q531,568 407,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="605" r="2.4" fill="#fff"/>
+<path d="M407,155Q340,380 407,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="605" r="2.4" fill="#fff"/>
+<path d="M407,215Q358,380 407,545" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="545" r="2.4" fill="#fff"/>
+<path d="M407,275Q366,410 407,545" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="545" r="2.4" fill="#fff"/>
+<path d="M407,215Q308,545 407,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="875" r="2.4" fill="#fff"/>
+<path d="M407,305Q322,590 407,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="407" cy="875" r="2.4" fill="#fff"/>
+<path d="M283,335Q376,363 469,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="335" r="2.4" fill="#fff"/>
+<path d="M407,305Q434,329 469,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="335" r="2.4" fill="#fff"/>
+<path d="M407,305Q438,314 469,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="305" r="2.4" fill="#fff"/>
+<path d="M345,455Q407,474 469,455" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="455" r="2.4" fill="#fff"/>
+<path d="M407,215Q402,344 469,455" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="455" r="2.4" fill="#fff"/>
+<path d="M283,425Q376,453 469,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="425" r="2.4" fill="#fff"/>
+<path d="M407,305Q420,374 469,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="425" r="2.4" fill="#fff"/>
+<path d="M407,275Q438,284 469,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="275" r="2.4" fill="#fff"/>
+<path d="M407,305Q442,299 469,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="275" r="2.4" fill="#fff"/>
+<path d="M345,515Q407,534 469,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="515" r="2.4" fill="#fff"/>
+<path d="M407,305Q406,419 469,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="515" r="2.4" fill="#fff"/>
+<path d="M345,695Q407,714 469,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="695" r="2.4" fill="#fff"/>
+<path d="M469,335Q415,515 469,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="695" r="2.4" fill="#fff"/>
+<path d="M407,785Q438,794 469,785" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="785" r="2.4" fill="#fff"/>
+<path d="M407,305Q366,554 469,785" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="785" r="2.4" fill="#fff"/>
+<path d="M407,815Q438,824 469,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="815" r="2.4" fill="#fff"/>
+<path d="M469,335Q397,575 469,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="815" r="2.4" fill="#fff"/>
+<path d="M469,305Q384,590 469,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="875" r="2.4" fill="#fff"/>
+<path d="M345,695Q380,804 469,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="875" r="2.4" fill="#fff"/>
+<path d="M345,455Q344,684 469,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="469" cy="875" r="2.4" fill="#fff"/>
+<path d="M407,125Q469,144 531,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="125" r="2.4" fill="#fff"/>
+<path d="M283,155Q348,387 531,545" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="545" r="2.4" fill="#fff"/>
+<path d="M531,125Q468,335 531,545" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="545" r="2.4" fill="#fff"/>
+<path d="M531,545Q590,350 531,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="155" r="2.4" fill="#fff"/>
+<path d="M345,155Q438,183 531,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="155" r="2.4" fill="#fff"/>
+<path d="M531,545Q518,590 531,635" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="635" r="2.4" fill="#fff"/>
+<path d="M469,455Q518,404 531,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="335" r="2.4" fill="#fff"/>
+<path d="M531,545Q562,440 531,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="335" r="2.4" fill="#fff"/>
+<path d="M345,485Q438,513 531,485" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="485" r="2.4" fill="#fff"/>
+<path d="M531,335Q508,410 531,485" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="485" r="2.4" fill="#fff"/>
+<path d="M531,485Q572,350 531,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="215" r="2.4" fill="#fff"/>
+<path d="M531,155Q522,185 531,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="215" r="2.4" fill="#fff"/>
+<path d="M531,215Q477,395 531,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="575" r="2.4" fill="#fff"/>
+<path d="M345,695Q456,663 531,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="575" r="2.4" fill="#fff"/>
+<path d="M469,695Q500,704 531,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="695" r="2.4" fill="#fff"/>
+<path d="M531,125Q446,410 531,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="695" r="2.4" fill="#fff"/>
+<path d="M407,185Q469,204 531,185" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="185" r="2.4" fill="#fff"/>
+<path d="M531,545Q585,365 531,185" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="185" r="2.4" fill="#fff"/>
+<path d="M531,185Q468,395 531,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="605" r="2.4" fill="#fff"/>
+<path d="M655,215Q534,391 531,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="605" r="2.4" fill="#fff"/>
+<path d="M531,215Q432,545 531,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="875" r="2.4" fill="#fff"/>
+<path d="M407,395Q397,654 531,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="531" cy="875" r="2.4" fill="#fff"/>
+<path d="M407,125Q500,153 593,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="125" r="2.4" fill="#fff"/>
+<path d="M407,575Q500,603 593,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="575" r="2.4" fill="#fff"/>
+<path d="M283,575Q438,622 593,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="575" r="2.4" fill="#fff"/>
+<path d="M407,395Q450,588 593,725" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="725" r="2.4" fill="#fff"/>
+<path d="M407,575Q478,678 593,725" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="725" r="2.4" fill="#fff"/>
+<path d="M593,725Q642,560 593,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="395" r="2.4" fill="#fff"/>
+<path d="M593,725Q620,635 593,545" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="545" r="2.4" fill="#fff"/>
+<path d="M407,215Q450,408 593,545" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="545" r="2.4" fill="#fff"/>
+<path d="M593,545Q634,410 593,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="275" r="2.4" fill="#fff"/>
+<path d="M345,275Q469,312 593,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="275" r="2.4" fill="#fff"/>
+<path d="M593,275Q557,395 593,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="515" r="2.4" fill="#fff"/>
+<path d="M345,515Q469,552 593,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="515" r="2.4" fill="#fff"/>
+<path d="M593,515Q598,500 593,485" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="485" r="2.4" fill="#fff"/>
+<path d="M345,485Q469,522 593,485" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="485" r="2.4" fill="#fff"/>
+<path d="M593,545Q584,575 593,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="605" r="2.4" fill="#fff"/>
+<path d="M345,365Q433,522 593,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="593" cy="605" r="2.4" fill="#fff"/>
+<path d="M283,155Q402,436 655,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="605" r="2.4" fill="#fff"/>
+<path d="M283,365Q433,541 655,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="605" r="2.4" fill="#fff"/>
+<path d="M283,575Q464,646 655,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="605" r="2.4" fill="#fff"/>
+<path d="M407,125Q459,402 655,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="605" r="2.4" fill="#fff"/>
+<path d="M655,605Q678,530 655,455" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="455" r="2.4" fill="#fff"/>
+<path d="M283,455Q469,511 655,455" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="455" r="2.4" fill="#fff"/>
+<path d="M469,455Q562,483 655,455" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="455" r="2.4" fill="#fff"/>
+<path d="M655,605Q727,365 655,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="125" r="2.4" fill="#fff"/>
+<path d="M407,185Q540,192 655,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="125" r="2.4" fill="#fff"/>
+<path d="M655,605Q637,665 655,725" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="725" r="2.4" fill="#fff"/>
+<path d="M593,725Q624,734 655,725" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="725" r="2.4" fill="#fff"/>
+<path d="M655,605Q650,620 655,635" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="635" r="2.4" fill="#fff"/>
+<path d="M345,515Q500,562 655,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="515" r="2.4" fill="#fff"/>
+<path d="M345,215Q455,412 655,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="515" r="2.4" fill="#fff"/>
+<path d="M345,485Q500,532 655,485" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="485" r="2.4" fill="#fff"/>
+<path d="M655,605Q673,545 655,485" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="485" r="2.4" fill="#fff"/>
+<path d="M655,125Q642,170 655,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="215" r="2.4" fill="#fff"/>
+<path d="M655,455Q691,335 655,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="215" r="2.4" fill="#fff"/>
+<path d="M655,515Q700,365 655,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="215" r="2.4" fill="#fff"/>
+<path d="M655,485Q696,350 655,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="215" r="2.4" fill="#fff"/>
+<path d="M655,215Q606,380 655,545" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="545" r="2.4" fill="#fff"/>
+<path d="M655,725Q682,635 655,545" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="545" r="2.4" fill="#fff"/>
+<path d="M655,125Q574,395 655,665" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="665" r="2.4" fill="#fff"/>
+<path d="M283,665Q469,721 655,665" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="665" r="2.4" fill="#fff"/>
+<path d="M655,125Q552,470 655,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="815" r="2.4" fill="#fff"/>
+<path d="M221,815Q438,880 655,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="655" cy="815" r="2.4" fill="#fff"/>
+<path d="M407,575Q562,622 717,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="575" r="2.4" fill="#fff"/>
+<path d="M655,215Q686,224 717,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="215" r="2.4" fill="#fff"/>
+<path d="M655,635Q749,434 717,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="215" r="2.4" fill="#fff"/>
+<path d="M717,575Q771,395 717,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="215" r="2.4" fill="#fff"/>
+<path d="M407,305Q576,306 717,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="215" r="2.4" fill="#fff"/>
+<path d="M717,215Q640,470 717,725" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="725" r="2.4" fill="#fff"/>
+<path d="M407,425Q517,622 717,725" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="725" r="2.4" fill="#fff"/>
+<path d="M717,725Q766,560 717,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="395" r="2.4" fill="#fff"/>
+<path d="M407,395Q562,442 717,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="395" r="2.4" fill="#fff"/>
+<path d="M717,395Q645,635 717,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="875" r="2.4" fill="#fff"/>
+<path d="M469,815Q584,882 717,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="875" r="2.4" fill="#fff"/>
+<path d="M717,395Q730,350 717,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="305" r="2.4" fill="#fff"/>
+<path d="M283,665Q500,730 717,665" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="665" r="2.4" fill="#fff"/>
+<path d="M717,305Q663,485 717,665" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="665" r="2.4" fill="#fff"/>
+<path d="M717,305Q708,335 717,365" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="365" r="2.4" fill="#fff"/>
+<path d="M345,365Q531,421 717,365" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="365" r="2.4" fill="#fff"/>
+<path d="M717,365Q708,395 717,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="425" r="2.4" fill="#fff"/>
+<path d="M283,425Q500,490 717,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="425" r="2.4" fill="#fff"/>
+<path d="M655,515Q686,524 717,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="515" r="2.4" fill="#fff"/>
+<path d="M717,215Q672,365 717,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="515" r="2.4" fill="#fff"/>
+<path d="M655,635Q686,644 717,635" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="635" r="2.4" fill="#fff"/>
+<path d="M717,215Q654,425 717,635" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="635" r="2.4" fill="#fff"/>
+<path d="M717,215Q645,455 717,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="695" r="2.4" fill="#fff"/>
+<path d="M345,695Q531,751 717,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="717" cy="695" r="2.4" fill="#fff"/>
+<path d="M345,665Q576,685 779,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="575" r="2.4" fill="#fff"/>
+<path d="M283,425Q531,499 779,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="425" r="2.4" fill="#fff"/>
+<path d="M407,275Q570,406 779,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="425" r="2.4" fill="#fff"/>
+<path d="M779,575Q806,485 779,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="395" r="2.4" fill="#fff"/>
+<path d="M779,425Q784,410 779,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="395" r="2.4" fill="#fff"/>
+<path d="M283,395Q531,469 779,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="395" r="2.4" fill="#fff"/>
+<path d="M345,395Q576,415 779,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="305" r="2.4" fill="#fff"/>
+<path d="M407,305Q593,361 779,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="305" r="2.4" fill="#fff"/>
+<path d="M283,275Q531,349 779,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="275" r="2.4" fill="#fff"/>
+<path d="M283,755Q603,589 779,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="275" r="2.4" fill="#fff"/>
+<path d="M283,755Q531,829 779,755" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="755" r="2.4" fill="#fff"/>
+<path d="M407,305Q526,586 779,755" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="755" r="2.4" fill="#fff"/>
+<path d="M655,635Q717,654 779,635" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="635" r="2.4" fill="#fff"/>
+<path d="M779,755Q797,695 779,635" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="635" r="2.4" fill="#fff"/>
+<path d="M779,755Q820,620 779,485" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="485" r="2.4" fill="#fff"/>
+<path d="M531,485Q655,522 779,485" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="485" r="2.4" fill="#fff"/>
+<path d="M593,725Q686,753 779,725" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="725" r="2.4" fill="#fff"/>
+<path d="M779,575Q756,650 779,725" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="725" r="2.4" fill="#fff"/>
+<path d="M283,335Q531,409 779,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="335" r="2.4" fill="#fff"/>
+<path d="M779,755Q842,545 779,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="779" cy="335" r="2.4" fill="#fff"/>
+<path d="M779,755Q934,802 1089,755" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="755" r="2.4" fill="#fff"/>
+<path d="M283,575Q562,659 841,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="575" r="2.4" fill="#fff"/>
+<path d="M407,395Q597,550 841,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="575" r="2.4" fill="#fff"/>
+<path d="M531,605Q690,636 841,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="575" r="2.4" fill="#fff"/>
+<path d="M283,335Q562,419 841,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="335" r="2.4" fill="#fff"/>
+<path d="M841,575Q877,455 841,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="335" r="2.4" fill="#fff"/>
+<path d="M531,185Q695,202 841,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="125" r="2.4" fill="#fff"/>
+<path d="M717,575Q846,369 841,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="125" r="2.4" fill="#fff"/>
+<path d="M531,605Q686,652 841,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="605" r="2.4" fill="#fff"/>
+<path d="M717,215Q720,429 841,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="605" r="2.4" fill="#fff"/>
+<path d="M841,605Q900,410 841,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="215" r="2.4" fill="#fff"/>
+<path d="M841,125Q828,170 841,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="215" r="2.4" fill="#fff"/>
+<path d="M717,305Q792,279 841,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="215" r="2.4" fill="#fff"/>
+<path d="M779,485Q770,629 841,755" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="755" r="2.4" fill="#fff"/>
+<path d="M841,575Q814,665 841,755" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="841" cy="755" r="2.4" fill="#fff"/>
+<path d="M221,815Q558,932 903,845" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="845" r="2.4" fill="#fff"/>
+<path d="M407,155Q552,574 903,845" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="845" r="2.4" fill="#fff"/>
+<path d="M903,845Q908,830 903,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="815" r="2.4" fill="#fff"/>
+<path d="M407,185Q655,259 903,185" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="185" r="2.4" fill="#fff"/>
+<path d="M903,815Q998,500 903,185" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="185" r="2.4" fill="#fff"/>
+<path d="M283,155Q593,248 903,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="155" r="2.4" fill="#fff"/>
+<path d="M903,815Q1002,485 903,155" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="155" r="2.4" fill="#fff"/>
+<path d="M407,785Q655,859 903,785" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="785" r="2.4" fill="#fff"/>
+<path d="M903,815Q993,515 903,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="215" r="2.4" fill="#fff"/>
+<path d="M407,215Q655,289 903,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="215" r="2.4" fill="#fff"/>
+<path d="M655,605Q779,642 903,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="605" r="2.4" fill="#fff"/>
+<path d="M903,815Q934,710 903,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="605" r="2.4" fill="#fff"/>
+<path d="M407,815Q736,619 903,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="275" r="2.4" fill="#fff"/>
+<path d="M903,815Q984,545 903,275" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="275" r="2.4" fill="#fff"/>
+<path d="M903,815Q894,845 903,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="875" r="2.4" fill="#fff"/>
+<path d="M407,305Q570,664 903,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="903" cy="875" r="2.4" fill="#fff"/>
+<path d="M407,305Q605,659 965,845" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="845" r="2.4" fill="#fff"/>
+<path d="M221,845Q593,957 965,845" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="845" r="2.4" fill="#fff"/>
+<path d="M469,275Q632,634 965,845" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="845" r="2.4" fill="#fff"/>
+<path d="M965,845Q1010,695 965,545" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="545" r="2.4" fill="#fff"/>
+<path d="M965,545Q924,680 965,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="815" r="2.4" fill="#fff"/>
+<path d="M469,815Q717,889 965,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="815" r="2.4" fill="#fff"/>
+<path d="M965,545Q1028,335 965,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="125" r="2.4" fill="#fff"/>
+<path d="M283,155Q628,242 965,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="125" r="2.4" fill="#fff"/>
+<path d="M965,545Q1014,380 965,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="215" r="2.4" fill="#fff"/>
+<path d="M965,125Q888,380 965,635" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="635" r="2.4" fill="#fff"/>
+<path d="M903,605Q930,629 965,635" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="635" r="2.4" fill="#fff"/>
+<path d="M717,515Q841,552 965,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="515" r="2.4" fill="#fff"/>
+<path d="M965,545Q970,530 965,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="515" r="2.4" fill="#fff"/>
+<path d="M965,815Q956,845 965,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="875" r="2.4" fill="#fff"/>
+<path d="M965,125Q852,500 965,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="875" r="2.4" fill="#fff"/>
+<path d="M965,215Q866,545 965,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="965" cy="875" r="2.4" fill="#fff"/>
+<path d="M655,725Q841,781 1027,725" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="725" r="2.4" fill="#fff"/>
+<path d="M283,365Q655,477 1027,365" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="365" r="2.4" fill="#fff"/>
+<path d="M1027,725Q1081,545 1027,365" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="365" r="2.4" fill="#fff"/>
+<path d="M1027,725Q1014,770 1027,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="815" r="2.4" fill="#fff"/>
+<path d="M655,815Q841,871 1027,815" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="815" r="2.4" fill="#fff"/>
+<path d="M407,785Q717,878 1027,785" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="785" r="2.4" fill="#fff"/>
+<path d="M345,155Q592,572 1027,785" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="785" r="2.4" fill="#fff"/>
+<path d="M1027,815Q1086,620 1027,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="425" r="2.4" fill="#fff"/>
+<path d="M1027,365Q1018,395 1027,425" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="425" r="2.4" fill="#fff"/>
+<path d="M1027,815Q1058,710 1027,605" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="605" r="2.4" fill="#fff"/>
+<path d="M1027,605Q991,725 1027,845" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="845" r="2.4" fill="#fff"/>
+<path d="M345,395Q686,497 1027,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="395" r="2.4" fill="#fff"/>
+<path d="M593,575Q810,640 1027,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="575" r="2.4" fill="#fff"/>
+<path d="M1027,725Q1050,650 1027,575" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1027" cy="575" r="2.4" fill="#fff"/>
+<path d="M345,215Q690,417 1089,395" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="395" r="2.4" fill="#fff"/>
+<path d="M283,155Q690,261 1089,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="125" r="2.4" fill="#fff"/>
+<path d="M407,125Q748,227 1089,125" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="125" r="2.4" fill="#fff"/>
+<path d="M1089,125Q1076,170 1089,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="215" r="2.4" fill="#fff"/>
+<path d="M407,215Q748,317 1089,215" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="215" r="2.4" fill="#fff"/>
+<path d="M469,875Q779,968 1089,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="875" r="2.4" fill="#fff"/>
+<path d="M283,695Q659,906 1089,875" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="875" r="2.4" fill="#fff"/>
+<path d="M1089,215Q1017,455 1089,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="695" r="2.4" fill="#fff"/>
+<path d="M1089,875Q1116,785 1089,695" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="695" r="2.4" fill="#fff"/>
+<path d="M593,515Q841,589 1089,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="515" r="2.4" fill="#fff"/>
+<path d="M655,215Q827,430 1089,515" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="515" r="2.4" fill="#fff"/>
+<path d="M345,455Q717,567 1089,455" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="455" r="2.4" fill="#fff"/>
+<path d="M717,875Q966,721 1089,455" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="455" r="2.4" fill="#fff"/>
+<path d="M469,335Q779,428 1089,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="335" r="2.4" fill="#fff"/>
+<path d="M283,665Q736,621 1089,335" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="335" r="2.4" fill="#fff"/>
+<path d="M1089,695Q1148,500 1089,305" fill="none" stroke="#8FB8FF" stroke-opacity=".38"/><circle cx="1089" cy="305" r="2.4" fill="#fff"/></svg>

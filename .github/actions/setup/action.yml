@@ -1,0 +1,22 @@
+name: Set up the build
+description: Java, and the Python 3.8 that Chaquopy, the content checker and the tests share
+inputs:
+  torch:
+    description: Install PyTorch as well. Tests and checks need it, a plain build does not.
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: "21"
+        cache: gradle
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.8.18"
+    - shell: bash
+      run: python -m venv tools/.venv38
+    - if: inputs.torch == 'true'
+      shell: bash
+      run: tools/.venv38/bin/pip install --disable-pip-version-check numpy==1.19.5 torch==1.8.1+cpu --extra-index-url https://download.pytorch.org/whl/cpu

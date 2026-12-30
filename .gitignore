@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+app/build/
+dist/
+local.properties
+tools/.python/
+tools/.venv38/
+tools/.cache/
+__pycache__/
+*.pyc
+
+# The release key. Never commit it.
+signing/
+*.jks
+*.keystore

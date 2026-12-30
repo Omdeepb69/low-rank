@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only used when the learner enters the address of their own computer in Settings. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application
+        android:name=".LowRankApp"
+        android:label="Low Rank"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/App"
+        android:largeHeap="true"
+        android:allowBackup="true"
+        android:enableOnBackInvokedCallback="true"
+        android:networkSecurityConfig="@xml/network"
+        android:supportsRtl="false">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".lab.LabService" android:process=":lab" android:exported="false"/>
+    </application>
+</manifest>

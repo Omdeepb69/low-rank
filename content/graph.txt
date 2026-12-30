@@ -1,0 +1,222 @@
+# The Low Rank knowledge matrix.
+# idea  <id> | symbol (TeX) | name | the claim, in one sentence
+# land  <id> | name | what lives here
+# node  <idea.land> | title | gloss | prerequisites (space separated)
+# A node is one idea at work in one territory. Its row tells you what you already know about it.
+
+idea shape   | (B,T,C)                          | Shapes            | Data is a box with named axes, and most bugs are two boxes that do not fit.
+idea mix     | \sum_j w_j x_j                   | Weighted sums     | Every layer is numbers multiplied by weights and added up.
+idea view    | x_{i:j}                          | Views             | The same memory can be read as many different arrays without copying it.
+idea compose | f \circ g                        | Composition       | Depth is functions fed into functions.
+idea slope   | \partial f/\partial x            | Local slope       | Zoom in far enough and every smooth function is a line.
+idea chain   | v^{\top} J                       | Chain rule        | To find what caused an error, multiply slopes backwards.
+idea descend | -\eta\,\nabla                    | Step downhill     | Learning is many small steps against the gradient.
+idea average | \beta m + (1-\beta)g             | Running averages  | Remember a noisy signal by keeping a fading average of it.
+idea score   | e^{z_i}/\sum_j e^{z_j}           | Scores to chances | Any list of numbers becomes a probability distribution through softmax.
+idea surprise| -\log p                          | Surprise          | A good model is one that is rarely surprised by the data.
+idea sample  | \mathbb{E}[f]                    | Sampling          | When a sum is too large, average a few random terms.
+idea scale   | 1/\sqrt{d}                       | Keeping scale     | Signals must neither explode nor vanish on their way through.
+idea skip    | x + f(x)                         | Identity paths    | Give the signal a road that nothing can block.
+idea gate    | g \odot x                        | Gates             | Let the network decide what to let through.
+idea share   | w \ast x                         | Shared weights    | Use one detector everywhere the pattern could appear.
+idea embed   | u \cdot v                        | Meaning as direction | Things that behave alike should point the same way.
+idea lookup  | \sigma(QK^{\top})V               | Soft lookup       | Attention is a dictionary that returns a blend of its values.
+idea place   | e^{i\theta t}                    | Position          | Order must be written into the numbers, or it does not exist.
+idea rank    | A B^{\top}                       | Low rank          | Big matrices often hold little information, so store the little.
+idea hold    | \hat{R} \neq R                   | Generalisation    | The score that matters is on data the model has never seen.
+idea next    | p(x_t \mid x_{<t})               | Predict the next  | Model a sequence one step at a time and you can generate it too.
+idea noise   | x_t \to x_{t-1}                  | Noise to data     | If you can remove a little noise, you can create from pure noise.
+idea digits  | 1+\varepsilon                    | Finite digits     | Computers round, and good code knows where.
+idea trade   | \mathrm{GB} \leftrightarrow \mathrm{FLOP} | Memory for compute | You can store it or compute it again. Speed is choosing well.
+idea split   | \sum_{\mathrm{rank}}             | Split and sync    | Cut the work into pieces, then pay to put it together.
+idea measure | \Delta \pm \sigma                | Measure           | Change one thing, measure it, and believe the number over the story.
+
+land py       | Python       | Python and arrays from zero
+land math     | Mathematics  | The mathematics, each piece tied to code
+land nets     | Networks     | What a neural network is
+land torch    | PyTorch      | The framework, used the way professionals use it
+land train    | Training     | Making networks learn, and finding out why they do not
+land vision   | Vision       | Images
+land seq      | Sequences    | Text and time before transformers
+land tfm      | Transformers | The architecture behind modern models
+land llm      | LLMs         | Building, tuning and aligning language models
+land gen      | Generative   | Models that create
+land multi    | Multimodal   | Images, text and sound in one model
+land gpu      | GPU          | What the hardware does with your code
+land dist     | Distributed  | Many GPUs, one model
+land infer    | Inference    | Serving models quickly and cheaply
+land research | Research     | From paper to code to new ideas
+
+node compose.py    | Functions and classes | Name a computation once, reuse it, and bundle it with its data. |
+node view.py       | Indexing and slicing | Pick rows, columns and blocks out of an array. | compose.py
+node shape.py      | Arrays and their shapes | Lists of lists become arrays with a shape. | compose.py
+node mix.py        | From loops to vectorised code | Replace a Python loop by one array operation. | shape.py view.py
+node sample.py     | Random numbers and seeds | Controlled randomness you can repeat. | shape.py
+node digits.py     | Floating-point numbers | Why 0.1 + 0.2 is not 0.3 and when it matters. | compose.py
+node trade.py      | Counting time and memory | How cost grows with input size. | compose.py
+node split.py      | Processes, threads and loaders | Keep the accelerator fed. | trade.py
+node measure.py    | Testing numeric code | Check invariants, not just examples. | mix.py
+
+node shape.math    | Vectors, matrices, tensors | What the axes of a box mean. | shape.py
+node mix.math      | Matrix multiplication and einsum | Sum over the shared index and keep the rest. | shape.math mix.py
+node embed.math    | Dot products, angles, projections | Similarity as geometry. | mix.math
+node rank.math     | SVD, eigenvectors, PCA | Find the few directions that carry most of a matrix. | embed.math
+node compose.math  | Functions of functions | Read nested notation without fear. | compose.py
+node slope.math    | Derivatives and gradients | How the output moves when an input moves. | compose.math
+node chain.math    | Chain rule and Jacobians | Slopes of nested functions multiply. | slope.math mix.math
+node descend.math  | Gradient descent and curvature | Why step size is limited by the steepest direction. | slope.math
+node average.math  | Exponential moving averages | A fading memory and its bias at the start. | compose.math
+node sample.math   | Probability, expectation, variance | Averages over things that could have happened. | sample.py
+node scale.math    | Variance of sums | Why adding d random numbers grows like the square root of d. | sample.math
+node noise.math    | Gaussians | The one distribution that stays itself when added. | scale.math
+node score.math    | Exponentials, logits, softmax | From any scores to a distribution. | compose.math sample.math
+node surprise.math | Entropy, cross-entropy, KL | Measure how wrong a distribution is, in nats. | score.math
+node digits.math   | Stable algebra | Rewrite a formula so it survives rounding. | digits.py score.math
+node hold.math     | Estimation, bias and variance | What a finite sample can and cannot tell you. | sample.math
+
+node mix.nets      | The linear layer | Many weighted sums at once, plus a bias. | mix.math
+node slope.nets    | Activation functions | The bend that makes depth worthwhile. | slope.math mix.nets
+node compose.nets  | Multilayer networks | Stack layers and bends to draw any boundary. | slope.nets
+node score.nets    | Classification heads | Turn the last layer into class probabilities. | score.math mix.nets
+node surprise.nets | Loss functions | One number that says how wrong the network is. | surprise.math score.nets
+node chain.nets    | Backpropagation by hand | Send the error back through every layer. | chain.math compose.nets surprise.nets
+node descend.nets  | Training a network | Forward, loss, backward, step. | chain.nets descend.math
+node shape.nets    | Batches | Many examples through one network at once. | shape.math mix.nets
+node scale.nets    | Initialisation | Start with signals of the right size. | scale.math compose.nets
+node skip.nets     | Residual connections | A gradient highway around every block. | chain.nets scale.nets
+node gate.nets     | Networks that switch | ReLU is a gate, and GLU learns one. | slope.nets
+node hold.nets     | Overfitting and splits | Train, validate, test, and never mix them. | hold.math descend.nets
+node rank.nets     | Bottlenecks and autoencoders | Squeeze data through a narrow layer and see what survives. | rank.math descend.nets
+
+node shape.torch   | Tensors | Shape, dtype and device in one object. | shape.math
+node view.torch    | Strides, views, contiguity | What reshape and transpose really do to memory. | shape.torch view.py
+node mix.torch     | matmul, bmm, einsum in PyTorch | Three spellings of one contraction. | mix.math shape.torch
+node slope.torch   | requires_grad and backward | Ask PyTorch for a derivative. | slope.math shape.torch
+node chain.torch   | The autograd engine | How the graph is recorded and replayed backwards. | slope.torch chain.math
+node compose.torch | nn.Module | Parameters, submodules and state in one place. | compose.py mix.torch compose.nets
+node embed.torch   | nn.Embedding | A table of vectors indexed by integers. | shape.torch compose.torch
+node surprise.torch| Losses in PyTorch | Logits in, class ids in, and what gets ignored. | surprise.nets shape.torch
+node descend.torch | The training loop | Six lines you should be able to write asleep. | descend.nets compose.torch slope.torch surprise.torch
+node sample.torch  | Dataset and DataLoader | Batches, shuffling, collation, workers. | sample.py shape.torch
+node digits.torch  | dtypes and autocast | Which precision for which operation. | digits.py shape.torch
+node trade.torch   | What autograd stores | The hidden memory behind every forward pass. | chain.torch
+node lookup.torch  | scaled_dot_product_attention | The fused attention call and its masks. | lookup.tfm mix.torch
+node share.torch   | The same model in JAX | Pure functions, grad, vmap and jit. | compose.torch chain.torch
+node measure.torch | Hooks and debugging | See inside a model while it runs. | compose.torch descend.torch
+
+node average.train | Momentum, RMSProp, Adam, AdamW | Two running averages explain every popular optimiser. | average.math descend.torch
+node descend.train | Learning-rate schedules | Warm up, then cool down. | descend.torch
+node scale.train   | Normalisation layers | Batch, layer, group and RMS norm differ only in the axis. | scale.nets compose.torch
+node sample.train  | Batch size and gradient noise | Bigger batches, quieter gradients, and when it stops paying. | sample.math descend.torch
+node chain.train   | Clipping and accumulation | Control the gradient before you use it. | chain.torch descend.torch
+node gate.train    | Dropout | Train many thinned networks in one. | gate.nets descend.torch
+node hold.train    | Regularisation | Weight decay, early stopping and augmentation. | hold.nets average.train
+node digits.train  | Mixed precision and loss scaling | Half the bits without losing the small gradients. | digits.torch descend.torch
+node trade.train   | Where training memory goes | Weights, gradients, optimiser state, activations. | trade.torch average.train
+node measure.train | Reading a sick loss curve | Diagnose training from its symptoms. | descend.train hold.nets scale.nets
+
+node shape.vision  | Image tensors | Channels, height, width, and output-size arithmetic. | shape.torch
+node share.vision  | Convolution | One small detector slid over the whole image. | mix.math shape.vision
+node mix.vision    | Channels, depthwise, 1x1 | Where the weights and the FLOPs of a CNN live. | share.vision mix.nets
+node place.vision  | Receptive fields | How far a unit can see. | share.vision
+node average.vision| Batch normalisation | Batch statistics in training, running ones in evaluation. | scale.train share.vision
+node skip.vision   | ResNet | Residual blocks for images, and why they went deep. | skip.nets average.vision
+node compose.vision| CNN architectures | From LeNet to ConvNeXt as edits to one template. | skip.vision mix.vision
+node embed.vision  | Transfer learning | Reuse features someone else paid for. | compose.vision hold.nets
+node hold.vision   | Augmentation | Invent new training images that keep their label. | hold.train shape.vision
+node view.vision   | Patchify | Turn an image into a sequence with a reshape or a strided conv. | view.torch share.vision
+node lookup.vision | Vision transformers | Attention over patches. | view.vision compose.tfm
+node measure.vision| Detection and segmentation | Boxes, masks, IoU and what mAP means. | compose.vision surprise.torch
+
+node shape.seq     | Padding and variable length | Rectangles from ragged data. | shape.torch
+node embed.seq     | Word embeddings | Words by the company they keep. | embed.torch embed.math
+node next.seq      | Language modelling | Counting, then learning, what comes next. | surprise.torch embed.torch
+node surprise.seq  | Perplexity | How many choices the model is torn between. | next.seq
+node share.seq     | Recurrent networks | One cell applied at every step. | next.seq compose.torch
+node chain.seq     | Backpropagation through time | Why long products of Jacobians die or explode. | share.seq chain.nets
+node gate.seq      | LSTM and GRU | Gates that decide what to keep. | chain.seq gate.nets
+node skip.seq      | The cell state as a highway | The first residual connection. | gate.seq skip.nets
+node lookup.seq    | Encoder-decoder attention | Look back at the source instead of squeezing it. | share.seq score.nets
+
+node lookup.tfm    | Scaled dot-product attention | Queries, keys, values. | mix.math score.math embed.math shape.torch
+node scale.tfm     | The square root and the norms | Keep softmax awake and residuals tame. | lookup.tfm scale.math scale.train
+node shape.tfm     | Multi-head attention | Split C into H heads and put it back. | lookup.tfm view.torch
+node next.tfm      | Causal masking and the GPT objective | Every position predicts its next token at once. | lookup.tfm next.seq
+node place.tfm     | Positional encodings | Sinusoids, learned tables, RoPE, ALiBi. | lookup.tfm
+node gate.tfm      | The feed-forward block | Expand, bend or gate, project back. | gate.nets compose.nets
+node skip.tfm      | The residual stream | Blocks read from and write to one shared bus. | skip.nets lookup.tfm
+node compose.tfm   | The transformer block | Assemble everything. | shape.tfm scale.tfm gate.tfm skip.tfm
+node share.tfm     | Encoders, decoders, weight tying | One block, three families. | compose.tfm next.tfm
+node rank.tfm      | Shared and latent heads | MQA, GQA and MLA shrink keys and values. | shape.tfm rank.math
+node trade.tfm     | Cheaper attention | Windows, sparsity and linear attention. | shape.tfm trade.py
+
+node embed.llm     | Tokenisation | Bytes to pieces to ids. | embed.torch
+node compose.llm   | A GPT end to end | From text file to generated text. | compose.tfm place.tfm embed.llm descend.torch
+node next.llm      | Pretraining data and packing | Documents in fixed-length rows without leakage. | compose.llm sample.torch
+node surprise.llm  | The pretraining loss | Shift, mask, average over the right tokens. | next.llm surprise.torch
+node measure.llm   | Scaling laws | Predict the big run from small ones. | surprise.llm trade.train
+node descend.llm   | Fine-tuning | SFT, loss masks and forgetting. | surprise.llm
+node rank.llm      | LoRA and QLoRA | Train a low-rank correction and freeze the rest. | rank.math descend.llm
+node score.llm     | Preferences and DPO | Learn from which answer is better. | descend.llm score.nets
+node sample.llm    | Policy gradients, PPO, GRPO | Reinforce what earned reward. | score.llm sample.math
+node gate.llm      | Mixture of experts | Route each token to a few specialists. | gate.tfm compose.llm
+node place.llm     | Longer context | Stretch positions without retraining. | place.tfm compose.llm
+node hold.llm      | Evaluating language models | Contamination, variance and honest baselines. | compose.llm hold.nets
+
+node embed.gen     | Latent spaces | A small space where nearby points decode alike. | rank.nets
+node sample.gen    | The reparameterisation trick | Move the randomness out of the gradient's way. | sample.math chain.torch
+node surprise.gen  | Variational autoencoders | The ELBO, term by term. | embed.gen sample.gen surprise.math
+node descend.gen   | GANs | Two networks, one tug of war. | surprise.nets descend.torch
+node chain.gen     | Normalising flows | Invertible layers and the log determinant. | chain.math noise.math
+node noise.gen     | Diffusion models | Learn to remove noise, one level at a time. | noise.math descend.torch
+node place.gen     | Telling the network the time | Time embeddings and conditioning. | place.tfm noise.gen
+node skip.gen      | The U-Net and DiT | Networks that predict noise. | noise.gen skip.vision
+node next.gen      | Autoregressive images and VQ | Turn pictures into tokens. | next.seq embed.gen
+node average.gen   | EMA weights | Sample from the average, not the last step. | average.math noise.gen
+node noise.research| Flow matching and fast samplers | Straighter paths need fewer steps. | noise.gen
+
+node embed.multi   | Contrastive learning and CLIP | Matching pairs together, mismatched pairs apart. | embed.math surprise.torch lookup.vision
+node average.multi | Learning without labels | Momentum teachers and self-distillation. | average.math embed.multi
+node shape.multi   | One stream of tokens | Images, audio and text side by side. | view.vision embed.llm
+node lookup.multi  | Cross-attention and connectors | Let text ask questions of an image. | lookup.vision compose.llm
+node compose.multi | Building a vision-language model | Encoder, projector, language model. | lookup.multi shape.multi descend.llm
+node noise.multi   | Text to image and guidance | Push samples towards the prompt. | skip.gen embed.multi
+
+node split.gpu     | How a GPU executes | Kernels, warps, blocks and why branches hurt. | trade.py mix.torch
+node trade.gpu     | Memory hierarchy and the roofline | Is it waiting for math or for memory? | split.gpu
+node view.gpu      | Layout and locality | Read memory in the order it is stored. | view.torch trade.gpu
+node mix.gpu       | The cost of a matmul | Count FLOPs before you run them. | mix.math trade.gpu
+node digits.gpu    | Number formats in silicon | fp32, bf16, fp16, fp8. | digits.torch
+node compose.gpu   | Fusion, Triton, torch.compile | Merge small kernels to save trips to memory. | trade.gpu compose.torch
+node lookup.gpu    | FlashAttention | Same answer, a fraction of the memory traffic. | lookup.tfm trade.gpu
+node chain.gpu     | Activation checkpointing | Forget activations and compute them again. | trade.torch trade.gpu
+node measure.gpu   | Profiling | Find the real bottleneck before fixing anything. | trade.gpu descend.torch
+
+node split.dist    | Data parallelism | Same model, different data, summed gradients. | descend.torch split.py chain.train
+node share.dist    | Collectives | all-reduce, all-gather, reduce-scatter, all-to-all. | split.dist
+node trade.dist    | ZeRO and FSDP | Shard the optimiser, the gradients, then the weights. | share.dist trade.train
+node shape.dist    | Tensor parallelism | Cut a matrix by rows or columns. | share.dist mix.math
+node compose.dist  | Pipeline parallelism | Layers on different devices, micro-batches between them. | share.dist
+node place.dist    | Sequence parallelism | Split the time axis when context is long. | shape.dist lookup.gpu
+node gate.dist     | Expert parallelism | Send tokens to where their expert lives. | gate.llm share.dist
+node measure.dist  | Choosing a parallel plan | Combine the cuts for a real cluster. | trade.dist shape.dist compose.dist
+
+node next.infer    | Generation loops | Prefill, decode and when to stop. | next.tfm
+node score.infer   | Temperature, top-k, top-p | Shape the distribution before you draw. | score.math next.infer
+node trade.infer   | The KV cache | Never compute the past twice. | next.infer trade.tfm
+node digits.infer  | Quantisation | Eight bits, four bits and where the error goes. | digits.torch mix.nets
+node sample.infer  | Speculative decoding | A small model guesses, a large one checks. | trade.infer score.infer
+node lookup.infer  | Paged attention | Manage the cache like an operating system. | trade.infer
+node split.infer   | Serving many users | Continuous batching, throughput and latency. | lookup.infer
+node surprise.infer| Distillation and pruning | Teach a small model, or cut a big one. | surprise.nets
+node embed.infer   | Retrieval | Search by meaning and feed the result to a model. | embed.seq next.infer
+
+node surprise.research | Reading a paper | Find the one thing you would not have predicted. | compose.nets
+node shape.research    | Equations into shapes | Annotate every symbol with its axes. | mix.math shape.torch
+node compose.research  | Paper to module tree | Design the code before writing it. | shape.research compose.torch
+node measure.research  | Experiments and ablations | Change one thing, repeat with seeds, report spread. | measure.train hold.math
+node hold.research     | Reproducing results | Find out why your number is not their number. | compose.research measure.research
+node gate.research     | State-space models | Selective recurrences that train in parallel. | gate.seq compose.tfm
+node scale.research    | Transferring hyperparameters | Tune small, run large. | scale.nets measure.llm
+node average.research  | New optimisers | Muon, Lion, Shampoo and what they change. | average.train rank.math
+node descend.research  | Developing an original idea | From a failure you understand to a claim you can test. | hold.research

@@ -1,0 +1,39 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  content:
+    name: Every program in the curriculum
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with: { torch: "true" }
+      - run: tools/.venv38/bin/python tools/content.py check
+        env: { CHECK_SECONDS: "1200" }
+
+  app:
+    name: Unit tests, screens and lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with: { torch: "true" }
+      - run: ./gradlew :app:testEmuDebugUnitTest :app:lintEmuDebug --console=plain
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            app/build/reports
+            build/shots/labs.txt
