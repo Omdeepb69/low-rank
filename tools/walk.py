@@ -64,10 +64,11 @@ DENSITY = int(re.findall(r"\d+", sh("wm density"))[-1])
 
 
 def picture(*how):
-    """A screenshot. Emulators sometimes return an empty one."""
+    """A screenshot. Emulators sometimes return an empty one, or half of one."""
     for _ in range(6):
         raw = adb("exec-out", "screencap", *how, binary=True)
-        if len(raw) > 5000:
+        whole = raw.endswith(b"IEND\xaeB`\x82") if how else len(raw) > 5000 and len(raw) >= 12 + 4 * int.from_bytes(raw[:4], "little") * int.from_bytes(raw[4:8], "little")
+        if whole:
             return raw
         time.sleep(1)
     raise RuntimeError("the emulator gives no screenshots")
