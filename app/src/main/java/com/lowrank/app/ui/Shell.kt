@@ -76,6 +76,7 @@ fun Root(s: Services) {
     val k = if (dark) DarkInk else LightInk
     LocalActivity.current?.let { a -> SideEffect {
         androidx.core.view.WindowCompat.getInsetsController(a.window, a.window.decorView).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+        @Suppress("DEPRECATION") if (android.os.Build.VERSION.SDK_INT < 29) a.window.navigationBarColor = android.graphics.Color.TRANSPARENT   // else white icons on a white bar
     } }
     CompositionLocalProvider(LocalInk provides k, LocalServices provides s) {
         Studied(s)

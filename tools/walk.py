@@ -98,6 +98,12 @@ def swipe(up=True, part=.38):
 def find(want, exact=True, scroll=8, clickable=False, off=False, up=True):
     f = want if callable(want) else (lambda n: (n.text == want or n.desc == want) if exact else want in n.text or want in n.desc)
     last = None
+    if scroll == 0:                       # nothing to scroll for: look again while the screen settles
+        for _ in range(4):
+            hits = [n for n in screen() if f(n) and n.y2 - n.y1 > 8 and 40 < n.mid[1] < keyboard() and (not clickable or n.tap) and (off or n.on)]
+            if hits:
+                return hits[-1]
+            time.sleep(.5)
     for i in range(scroll + 1):
         nodes = screen()
         kb = keyboard()
@@ -121,10 +127,9 @@ def tap(want, wait=.9, **k):
 
 
 def there(want, **k):
-    try:
-        return find(want, scroll=0, **k)
-    except Missing:
-        return None
+    exact = k.pop("exact", True)
+    f = want if callable(want) else (lambda n: (n.text == want or n.desc == want) if exact else want in n.text or want in n.desc)
+    return next((n for n in screen() if f(n) and n.y2 - n.y1 > 8), None)
 
 
 def type_in(n, text, button=None):
@@ -220,9 +225,7 @@ def recall():
     """Answers every waiting question: some right, one wrong, one not known."""
     n = 0
     while not there("Done", exact=False) and n < 30:
-        q = there(lambda x: re.fullmatch(r"\d+ left", x.text))
-        if not q:
-            break
+        find(lambda x: bool(re.fullmatch(r"\d+ left", x.text)), scroll=0)
         if n == 0:
             shot("recall")
         card = None
@@ -230,8 +233,10 @@ def recall():
         for c in CORE["cards"]:
             if "$" not in c["q"] and re.sub(r"\W+", "", plain(c["q"])) in texts:
                 card = c
-        if card and "$" not in card["a"] and n != 1:
-            tap(lambda x: option(x, card["a"]))
+        if card and "$" not in card["right"] and n != 1:
+            say("  answering", card["q"])
+            tap(lambda x: option(x, card["right"]))
+            find("Right.")
         else:
             tap("I do not know")
         if n < 3:
