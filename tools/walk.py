@@ -210,6 +210,20 @@ def tabs():
     raise Missing("the tabs are gone")
 
 
+def go(tab):
+    """Taps a tab. Where its position is not reported, it follows from the layout: 28 dp above the three system buttons."""
+    n = next(x for x in screen() if x.text == tab)
+    if n.y2 > n.y1:
+        x, y = n.mid
+    else:
+        words = ["Now", "Matrix", "Practice", "Bench", "Shelf"]
+        w = [len(t) + 3 for t in words]
+        i = words.index(tab)
+        x, y = int(W * (sum(w[:i]) + w[i] / 2) / sum(w)), H - (48 + 28) * DENSITY // 160
+    sh("input tap %d %d" % (x, y))
+    time.sleep(1.6)
+
+
 def lesson(sid):
     blocks = json.load(open("%s/session/%s.json" % (CONTENT, sid)))["blocks"]
     say("lesson", sid, len(blocks), "steps")
@@ -340,7 +354,7 @@ def copying():
 
     def pasted():
         """What the Bench editor gained."""
-        tap("Bench", wait=1.6, scroll=0)
+        go("Bench")
         e = find(lambda n: n.field, scroll=0)
         before = e.text
         sh("input tap %d %d" % e.mid)
@@ -361,7 +375,7 @@ def copying():
         return after[a:len(after) - z]
 
     def open_template():
-        tap("Shelf", scroll=0, wait=1.4)
+        go("Shelf")
         tap(t["title"], wait=1.4)
 
     open_template()
@@ -377,7 +391,9 @@ def copying():
     if len(got) < 2 or got not in plain(t["what"]):
         raise Missing("text could not be selected and copied: %r" % got)
     open_template()
-    tap("Copy code", wait=.5)
+    n = min((n for n in screen() if n.desc == "Copy code" and n.y2 > n.y1), key=lambda n: n.y1)   # the first program on the page
+    sh("input tap %d %d" % n.mid)
+    time.sleep(.5)
     shot("copy-button")
     got = pasted()
     say("copied with the button: %d of %d characters" % (len(got), len(t["code"])))
