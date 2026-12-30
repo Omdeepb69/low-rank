@@ -1,6 +1,19 @@
 # Test results
 
-Version 1.1.0, 30 December 2026. Build machine: laptop, 8 GB RAM.
+Version 1.2.0, 30 December 2026. Build machine: laptop, 8 GB RAM.
+
+## Version 1.2.0, used like a person
+
+[`tools/walk.py`](../tools/walk.py) reads the screen, taps, and types on the real keyboard. It fails if the keyboard or the action bar covers the field or the button. [Run 52709404348](https://github.com/Omdeepb69/low-rank/actions/runs/52709404348).
+
+| Check | Android 8, 360 dp wide | Android 12, text 1.3 times larger | Android 15 |
+|---|---|---|---|
+| Welcome, then "Start" opens a lesson | yes | yes | yes |
+| A quiz with a right answer, "I do not know" and a repeated question | passed | passed | passed |
+| All 14 steps of the first lesson, typed and tapped | passed | passed | passed |
+| All programs of the curriculum, and 4,000 random events ([run 52709411299](https://github.com/Omdeepb69/low-rank/actions/runs/52709411299)) | 487 of 487, no crash | 487 of 487, no crash | 487 of 487, no crash |
+
+Why it exists: in version 1.1.0 all tests were green, and yet the first screen after the welcome was a quiz nobody could answer. The tests checked that the button "Show the answer" worked, not that a learner had a way to answer. The same script, run on 1.1.0, found the quiz with no field and no choices on all three versions. While 1.2.0 was being built it also found a text field partly hidden behind the action bar.
 
 ## Version 1.1.0 on Android 8, 12 and 15
 
@@ -46,10 +59,10 @@ These problems were invisible on the build machine.
 |---|---|
 | `tools/content.py check`: 622 content items. Every program runs, every solution passes, every starter fails, every wrong variant is rejected with the expected diagnosis | 0 problems |
 | `TexTest`: every formula in the app is typeset | 2,611 formulas, 0 failures |
-| `FsrsTest`, `EditingTest`, `ContentTest`, `MindTest`: memory model, editor, links between content, learner model, planner | 24 tests, 0 failures |
+| `FsrsTest`, `EditingTest`, `ContentTest`, `MindTest`: memory model, editor, links between content, learner model, planner | 28 tests, 0 failures |
 | `LiveLabTest`: the agents and networks in the live labs do what the texts say, over several seeds | 5 tests, 0 failures |
 | Simulated learner who follows every plan | reaches all 159 nodes in 83 sessions, never meets a session before its foundations |
-| `FlowTest`: real screens with the real engine: welcome, wrong and right solution, trace, session with restart, recall, Bench with curve, stop and error, navigation, training in the live labs | 8 tests, 0 failures |
+| `FlowTest`: real screens with the real engine: welcome, wrong and right solution, trace, session with restart, recall, Bench with curve, stop and error, navigation, training in the live labs. **Every question of every lesson** is answered or given up through the interface, and every starting level begins with a lesson | 16 tests, 0 failures |
 | Code export of all 32 labs | every program runs |
 | `ShotsTest`: phone dark and light, tablet, landscape, 320 dp with 1.5 times larger text | rendered and looked at |
 
