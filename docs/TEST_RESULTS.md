@@ -2,9 +2,22 @@
 
 Version 1.1.0, 30 December 2026. Build machine: laptop, 8 GB RAM.
 
-## On Android, inside the installed app
+## Version 1.1.0 on Android 8, 12 and 15
 
-This table is from version 1.0.0 on an Android 12 emulator (x86_64, 2 cores, 1.4 GB RAM). `app/src/androidTest/.../OnDevice.kt` sends work to the real `:lab` process, the same way a screen does.
+Emulators (x86_64) on GitHub's machines, started with [`device.yml`](../.github/workflows/device.yml). [Run 52691911017](https://github.com/Omdeepb69/low-rank/actions/runs/52691911017), 30 December 2026.
+
+| Check | Android 8 (API 26) | Android 12 (API 31) | Android 15 (API 35) |
+|---|---|---|---|
+| Programs of the curriculum inside the installed app | 487 of 487 | 487 of 487 | 487 of 487 |
+| Nine typical mistakes arrive as errors with the right line and kind | 9 of 9 | 9 of 9 | 9 of 9 |
+| Optimised build: 4,000 random events with a fixed seed | no crash | no crash | no crash |
+| Slowest program | 8.8 s | 8.1 s | 12.2 s |
+
+These machines are faster than most phones.
+
+## Version 1.0.0 on Android 12, in more detail
+
+On a laptop, with an Android 12 emulator (x86_64, 2 cores, 1.4 GB RAM). `app/src/androidTest/.../OnDevice.kt` sends work to the real `:lab` process, the same way a screen does.
 
 | Check | Result |
 |---|---|

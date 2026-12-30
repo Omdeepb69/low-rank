@@ -2,7 +2,7 @@
 
 ## Not tested
 
-- **No physical phone.** The app was tested on an x86_64 Android 12 emulator and in unit tests that render real screens. The arm64 package has the same source, content and library versions, and its signature and contents were checked, but nobody has run it yet. Do that first.
+- **No physical phone.** The app was tested on x86_64 emulators with Android 8, 12 and 15 and in unit tests that render real screens. The arm64 package has the same source, content and library versions, and its signature and contents were checked, but nobody has run it yet. Do that first.
 - **No learners.** The method follows published findings, but nobody has learned with this app yet. The planner's weights, the mastery threshold and the forgetting curve are starting values, not fitted ones.
 - **TalkBack** was not used by a person. Controls have labels and roles, touch targets are at least 42 dp, and text scales, but that is not the same as a test with a screen reader user.
 - **Running Bench code on your own computer.** The job runner inside `tools/lowrank_server.py` is used by the tests, but the connection from the app over a network was not tried.
@@ -14,7 +14,7 @@
 - **CPU only.** Experiments are small on purpose: digits of 8x8 pixels, short texts, a few hundred steps. The heaviest lesson programs took 10 to 20 seconds on the emulator; most take under two. Each lesson has recorded output for that case.
 - **Long runs in the background.** Android may stop the Python process when the app is not visible. Keep the app open during a long experiment.
 - **Phones with 16 KB memory pages.** The native libraries were built for 4 KB pages. Some newest devices need the compatibility mode that Android offers for such apps, or may not run them at all.
-- **Android 12 is the only version the app ran on.** Android 8 to 15 are covered by an automatic check for missing system functions, not by a run.
+- **Android 8, 12 and 15 are the versions the app ran on**, all emulated. The versions between them are covered by an automatic check for missing system functions, not by a run.
 - **32-bit phones** are not supported.
 - **The result of a test is not a proof.** Hidden tests catch the mistakes we thought of. Every problem has at least one wrong variant that the tests must reject, but an unusual wrong solution can still pass.
 
