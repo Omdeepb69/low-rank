@@ -62,7 +62,7 @@ These problems were invisible on the build machine.
 | `FsrsTest`, `EditingTest`, `ContentTest`, `MindTest`: memory model, editor, links between content, learner model, planner | 28 tests, 0 failures |
 | `LiveLabTest`: the agents and networks in the live labs do what the texts say, over several seeds | 5 tests, 0 failures |
 | Simulated learner who follows every plan | reaches all 159 nodes in 83 sessions, never meets a session before its foundations |
-| `FlowTest`: real screens with the real engine: welcome, wrong and right solution, trace, session with restart, recall, Bench with curve, stop and error, navigation, training in the live labs. **Every question of every lesson** is answered or given up through the interface, and every starting level begins with a lesson | 17 tests, 0 failures |
+| `FlowTest`: real screens with the real engine: welcome, wrong and right solution, trace, session with restart, recall, Bench with curve, stop and error, navigation, training in the live labs. **Every question of every lesson** is answered or given up through the interface, and every starting level begins with a lesson | 16 tests, 0 failures |
 | Code export of all 32 labs | every program runs |
 | `ShotsTest`: phone dark and light, tablet, landscape, 320 dp with 1.5 times larger text | rendered and looked at |
 
