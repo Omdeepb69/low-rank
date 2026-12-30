@@ -1,6 +1,19 @@
 # Test results
 
-Version 1.2.0, 30 December 2026. Build machine: laptop, 8 GB RAM.
+Version 1.3.0, 30 December 2026. Build machine: laptop, 8 GB RAM.
+
+## Version 1.3.0: select, copy, paste
+
+The walk described below, with a new last part. It holds a finger on a sentence, copies, pastes into the Bench and compares. Then it does the same with the copy button of a program. [Run 52757489699](https://github.com/Omdeepb69/low-rank/actions/runs/52757489699).
+
+| Check | Android 8, 360 dp wide | Android 12, text 1.3 times larger | Android 15 |
+|---|---|---|---|
+| Start, quiz and the whole first lesson, as in 1.2.0 | passed | passed | passed |
+| A word held, copied and pasted | passed | passed | passed |
+| A program of 800 characters copied with the button | complete | complete | complete |
+| All programs of the curriculum, and 4,000 random events ([run 52754784414](https://github.com/Omdeepb69/low-rank/actions/runs/52754784414)) | 487 of 487, no crash | 487 of 487, no crash | 487 of 487, no crash |
+
+The walk copies with the keyboard's copy command. The menu entries "Copy" and "Select all" are pressed in `FlowTest`, which also checks that formulas arrive as TeX and that a long press on an open answer still answers.
 
 ## Version 1.2.0, used like a person
 
@@ -59,10 +72,10 @@ These problems were invisible on the build machine.
 |---|---|
 | `tools/content.py check`: 622 content items. Every program runs, every solution passes, every starter fails, every wrong variant is rejected with the expected diagnosis | 0 problems |
 | `TexTest`: every formula in the app is typeset | 2,611 formulas, 0 failures |
-| `FsrsTest`, `EditingTest`, `ContentTest`, `MindTest`: memory model, editor, links between content, learner model, planner | 28 tests, 0 failures |
+| `FsrsTest`, `EditingTest`, `ContentTest`, `MindTest`, `CopyTest`: memory model, editor, links between content, learner model, planner, formulas on the clipboard | 29 tests, 0 failures |
 | `LiveLabTest`: the agents and networks in the live labs do what the texts say, over several seeds | 5 tests, 0 failures |
 | Simulated learner who follows every plan | reaches all 159 nodes in 83 sessions, never meets a session before its foundations |
-| `FlowTest`: real screens with the real engine: welcome, wrong and right solution, trace, session with restart, recall, Bench with curve, stop and error, navigation, training in the live labs. **Every question of every lesson** is answered or given up through the interface, and every starting level begins with a lesson | 16 tests, 0 failures |
+| `FlowTest`: real screens with the real engine: welcome, wrong and right solution, trace, session with restart, recall, Bench with curve, stop and error, navigation, training in the live labs. **Every question of every lesson** is answered or given up through the interface, and every starting level begins with a lesson | 19 tests, 0 failures |
 | Code export of all 32 labs | every program runs |
 | `ShotsTest`: phone dark and light, tablet, landscape, 320 dp with 1.5 times larger text | rendered and looked at |
 
