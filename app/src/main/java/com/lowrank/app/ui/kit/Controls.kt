@@ -8,6 +8,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -19,17 +21,22 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 val Corner = RoundedCornerShape(3.dp)
@@ -140,7 +147,10 @@ fun Slide(name: String, value: Float, range: ClosedFloatingPointRange<Float>, mo
 fun Entry(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, hint: String = "", style: TextStyle = Type.body, single: Boolean = true, label: String = hint, onDone: () -> Unit = {}) {
     val k = ink
     val src = remember { MutableInteractionSource() }; val on by src.collectIsFocusedAsState()
-    BasicTextField(value, onChange, modifier.heightIn(min = 48.dp).semantics { contentDescription = label }.clip(Corner).background(k.raised).border(if (on) 2.dp else 1.dp, if (on) k.act else k.line, Corner).padding(horizontal = 14.dp, vertical = 12.dp),
+    // The system only keeps the cursor in view. Keep the whole field clear of the keyboard and the bar above it.
+    val view = remember { BringIntoViewRequester() }; val d = LocalDensity.current; val ime = WindowInsets.ime.getBottom(d); var box by remember { mutableStateOf(IntSize.Zero) }
+    LaunchedEffect(on, ime) { if (on) { delay(90); with(d) { view.bringIntoView(Rect(0f, -12.dp.toPx(), box.width.toFloat(), box.height + 12.dp.toPx())) } } }
+    BasicTextField(value, onChange, modifier.bringIntoViewRequester(view).onSizeChanged { box = it }.heightIn(min = 48.dp).semantics { contentDescription = label }.clip(Corner).background(k.raised).border(if (on) 2.dp else 1.dp, if (on) k.act else k.line, Corner).padding(horizontal = 14.dp, vertical = 12.dp),
         interactionSource = src,
         textStyle = style.copy(color = k.text), cursorBrush = SolidColor(k.act), singleLine = single,
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = !single, keyboardType = KeyboardType.Text, imeAction = if (single) ImeAction.Done else ImeAction.Default),

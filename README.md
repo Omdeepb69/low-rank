@@ -56,7 +56,7 @@ Every push is checked by [`check.yml`](.github/workflows/check.yml): all program
 git tag v1.2.0 && git push origin v1.2.0
 ```
 
-Before that, `gh workflow run device.yml` runs the whole curriculum inside the app on emulated Android 8, 12 and 15.
+Before that, `gh workflow run device.yml` runs the whole curriculum inside the app on emulated Android 8, 12 and 15, and `gh workflow run walk.yml` uses the app like a person: it reads the screen, taps, and types on the real keyboard through the start, a quiz and a whole lesson ([`tools/walk.py`](tools/walk.py)).
 
 [`release.yml`](.github/workflows/release.yml) repeats the checks, builds and signs the APK, verifies the signature and creates the GitHub release. It needs the secrets `SIGNING_KEY` (the keystore in base64), `SIGNING_PASSWORD` and `SIGNING_ALIAS`, and the variable `SIGNING_SHA256` (the certificate's fingerprint).
 

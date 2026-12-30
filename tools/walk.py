@@ -60,20 +60,34 @@ def size():
 
 
 W, H = size()
+DENSITY = int(re.findall(r"\d+", sh("wm density"))[-1])
 
 
 def keyboard():
-    """Top edge of the keyboard, or the bottom of the screen when it is closed or cannot be located."""
+    """Top edge of the keyboard as seen on the screen, or the bottom of the screen when it is closed.
+
+    The app is dark and the keyboard is light, so the longest light stretch along the left edge is the keyboard.
+    """
     if "mInputShown=true" not in sh("dumpsys input_method | grep mInputShown"):
         return H
-    tops = []
-    for l in sh("dumpsys window | grep -iE 'type=(ITYPE_)?ime|mGivenContentInsets|mGivenVisibleInsets'").splitlines():
-        m = re.search(r"type=(?:ITYPE_)?ime.*?frame=\[\d+,(\d+)\]\[\d+,(\d+)\].*visible=true", l, re.I)
-        if m and int(m.group(2)) > int(m.group(1)):
-            tops.append(int(m.group(1)))
-        tops += [int(y) for y in re.findall(r"mGiven(?:Content|Visible)Insets=\[\d+,(\d+)\]", l)]
-    tops = [t for t in tops if H * .25 < t < H * .95]
-    return min(tops) if tops else H
+    raw = adb("exec-out", "screencap", binary=True)
+    pw, ph = int.from_bytes(raw[:4], "little"), int.from_bytes(raw[4:8], "little")
+    head = len(raw) - pw * ph * 4
+    x = pw // 2 - int(pw * .485)
+    light = [min(raw[o:o + 3]) > 150 for o in (head + (y * pw + x) * 4 for y in range(ph))]
+    best = (0, H)
+    y = 0
+    while y < ph:
+        if light[y]:
+            a = y
+            while y < ph and light[y]:
+                y += 1
+            best = max(best, (y - a, a))
+        y += 1
+    if best[0] < ph * .15:
+        return H
+    scale = min(pw / W, ph / H)                       # a small screen is drawn in the middle of the real one
+    return int((best[1] - (ph - H * scale) / 2) / scale)
 
 
 def shot(name):
@@ -151,6 +165,10 @@ def type_in(n, text, button=None):
         raise Missing("the keyboard (top %d) covers the field %s" % (kb, f[0]))
     if button and not [x for x in screen() if x.text == button and x.y2 <= kb + 4]:
         raise Missing("the keyboard (top %d) covers the button %r" % (kb, button))
+    if button:                              # its text sits 24 dp below the edge of the bar
+        edge = [x for x in screen() if x.text == button][-1].y1 - 24 * DENSITY // 160
+        if f[0].y2 > edge + 4:
+            raise Missing("the bar (from %d) covers the field %s" % (edge, f[0]))
     q = text.replace("\\", "\\\\").replace(" ", "%s")
     q = re.sub(r"([()<>|;&*~\"'`$\[\]{}#!?])", r"\\\1", q)
     if q:

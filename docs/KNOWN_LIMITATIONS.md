@@ -8,6 +8,8 @@
 - **Running Bench code on your own computer.** The job runner inside `tools/lowrank_server.py` is used by the tests, but the connection from the app over a network was not tried.
 - **GPU, multi-GPU and serving code** (AMP on CUDA, FSDP, DeepSpeed, Triton, CUDA C++, vLLM, PEFT, JAX) was checked for syntax and reviewed, not executed. The app marks those templates.
 
+- **Recall choices were written, not measured.** Each of the 512 questions has one right and two wrong choices. The right one is the longest of the three in 275 of 512, so length gives a small hint. Nobody has checked yet which wrong choices are too easy.
+
 ## Technical limits
 
 - **PyTorch 1.8.1 on Python 3.8.** It is the newest version with a working Android package for Python. A compatibility layer adds common newer functions. `torch.compile`, `torch.func` and Python 3.9+ syntax do not run on the phone. Lessons that show them say so.
