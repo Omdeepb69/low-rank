@@ -186,20 +186,22 @@ def lesson(sid):
                 type_in(find("Blank %d" % (j + 1)), v[0], "Check")
             bar("Check")
         elif k == "shapes":
-            for j, d in enumerate(b["dims"] if "dims" in b else [None] * 9):
-                pass
-            bar("Show me")
+            for j, r in enumerate(b["rows"]):
+                type_in(find("Shape %d" % (j + 1)), ", ".join(map(str, r["dims"])), "Check")
+            bar("Check")
         elif k == "parsons":
             for l in b["lines"]:
                 tap(lambda n: n.tap and n.on and (n.desc or n.text).strip() == l.strip(), up=True) if there(lambda n: n.tap and (n.desc or n.text).strip() == l.strip()) else find_any(l)
             bar("Check")
         elif k == "bug":
-            tap("Line %d" % (b["line"] + 1))
+            tap(lambda n: n.desc.startswith("Line %d:" % (b["line"] + 1)))
         elif k == "reflect":
             type_in(find(lambda n: n.field), "because the slope is one", "Compare")
             bar("Compare")
             tap("Yes")
         shot("%s-%d-%s" % (sid, i + 1, k))
+        if k == "text" and i + 1 < len(blocks) and blocks[i + 1]["k"] == "code":
+            continue                                  # a text and its program share one page
         bar("Finish" if i == len(blocks) - 1 else "Continue", wait=1.3)
     find("What changed")
     shot(sid + "-done")
@@ -221,9 +223,6 @@ def recall():
         q = there(lambda x: re.fullmatch(r"\d+ left", x.text))
         if not q:
             break
-        for want in ("Show the choices",):
-            if there(want):
-                tap(want, scroll=0)
         if n == 0:
             shot("recall")
         card = None

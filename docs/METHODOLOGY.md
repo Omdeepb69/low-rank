@@ -24,7 +24,7 @@ Each skill has a ladder: predict, fill the gaps, one part, from scratch, with Py
 
 ## 4. Recall, spaced
 
-Topics you have met return as short questions. The interval comes from FSRS-5, which models how fast *you* forget each one, and asks when recall probability falls to 90%.
+Topics you have met return as short questions with three choices, and "I do not know" is always allowed. The full answer follows every choice. The interval comes from FSRS-5, which models how fast *you* forget each one, and asks when recall probability falls to 90%.
 
 *Evidence:* Practice testing and distributed practice are the two techniques that the review by Dunlosky and colleagues (2013) rates highest. The FSRS weights are the published defaults and are not fitted to you.
 

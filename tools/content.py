@@ -361,10 +361,14 @@ def compile_item(it, ids):
             if m:
                 if m.group(1) not in FACETS:
                     raise Bad("facet must be one of " + " ".join(FACETS))
-                cur = {"facet": m.group(1), "q": m.group(2), "a": ""}
+                cur = {"facet": m.group(1), "q": m.group(2), "a": "", "right": "", "wrong": []}
                 cards.append(cur)
             elif l.startswith("= ") and cur:
                 cur["a"] = l[2:]
+            elif l.startswith("+ ") and cur:
+                cur["right"] = l[2:]
+            elif l.startswith("- ") and cur:
+                cur["wrong"].append(l[2:])
             elif l.strip() and cur:
                 k = "a" if cur["a"] else "q"
                 cur[k] += "\n" + l
@@ -372,6 +376,11 @@ def compile_item(it, ids):
             prose(c["q"], i, 60), prose(c["a"], i, 80)
             if not c["a"]:
                 raise Bad("card without an answer: " + c["q"][:50])
+            opts = [c["right"]] + c["wrong"]
+            if len(opts) != 3 or not all(opts) or len(set(opts)) != 3:
+                raise Bad("a card needs one `+ ` line and two different `- ` lines: " + c["q"][:50])
+            for o in opts:
+                prose(o, i, 20)
             c["id"] = "%s#%s" % (i, hashlib.md5(c["q"].encode()).hexdigest()[:6])
         if not cards:
             raise Bad("no cards")

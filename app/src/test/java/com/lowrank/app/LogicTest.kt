@@ -85,6 +85,27 @@ class MindTest {
         val card = c.cardsOf[node]!!.first(); mind.introduce(node); assertTrue(mind.due().isEmpty()); days(1); assertTrue(card in mind.due()); mind.grade(card, Fsrs.Grade.Forgot); now += 11 * 60_000; assertTrue(card in mind.due()); mind.grade(card, Fsrs.Grade.Good); assertFalse(card in mind.due()); days(40); assertTrue(card in mind.due())
     }
     @Test fun claimsAreTestedNotTrusted() { val id = c.core.cards.first().node; mind.claim(listOf(id)); assertTrue(mind.skill(id) >= .55); assertTrue(mind.due().any { it.node == id }); mind.record(id, Facet.Explain, 0.0, 1.0); assertFalse(id in mind.claims); assertTrue(mind.skill(id) < Learner.KNOWN) }
+    @Test fun claimsNeverPutAnExamBeforeTheFirstLesson() {
+        mind.claim(c.core.nodes.filter { it.land in setOf("py", "math") }.map { it.id }); for (b in listOf(10, 25, 50, 90)) { val p = plan.plan(b); assertFalse("$b: ${p.items.map { it.kind }}", p.items.first().kind.asks); assertEquals(Planner.Kind.Check, p.items.last().kind); assertTrue(p.items.last().id.toInt() <= Planner.CHECKS) }
+        val card = mind.due().first(); mind.grade(card, Fsrs.Grade.Forgot); assertFalse(card.node in mind.claims); assertFalse(mind.unchecked(card))
+    }
+    @Test fun everyQuestionHasThreeDifferentChoices() { c.core.cards.forEach { assertTrue(it.q, it.right.isNotBlank() && it.wrong.size == 2 && (it.wrong + it.right).toSet().size == 3) } }
+    @Test fun numbersAreReadTheWayPeopleTypeThem() {
+        fun v(s: String) = com.lowrank.app.ui.screens.Step.values(s)
+        assertTrue(1.5 in v("1,5")); assertTrue(15050.0 in v("15,050")); assertTrue(15050.0 in v("15 050")); assertEquals(listOf(.25), v("1/4")); assertEquals(listOf(-3e-4), v("\u22123e-4")); assertTrue(v("abc").isEmpty()); assertTrue(v("1/0").isEmpty()); assertTrue(v("").isEmpty())
+        for (d in listOf(21.0, .25, -3.0, 1e-7, 16777217.0, 3.14159, 2.4e9)) assertTrue("$d ${com.lowrank.app.ui.screens.Step.plain(d)}", v(com.lowrank.app.ui.screens.Step.plain(d)).any { Math.abs(it - d) <= Math.abs(d) * 1e-5 })
+    }
+    /** Three wrong tries or "Show me" always end a step, for every question in every lesson, and what is typed survives. */
+    @Test fun noQuestionIsADeadEnd() {
+        var n = 0
+        for (m in c.core.sessions) c.session(m.id).blocks.filter { it.k in com.lowrank.app.ui.screens.Step.ASKS }.forEach { b -> n++
+            fun step() = com.lowrank.app.ui.screens.Step(b, if (b.k == "shapes") c.shapeRows(b) else emptyList())
+            if (b.k == "reflect") { val s = step(); assertNull(s.check()); assertTrue(s.open); assertNotNull(s.judge("Yes", 1.0)); return@forEach }
+            val a = step(); val r = a.reveal(); assertNotNull("${m.id} ${b.k}", r); assertTrue(a.over); assertEquals(0.0, r!!.score, 0.0); val back = step(); back.restore(r.answer); assertTrue(back.over)
+            if (b.k in setOf("number", "fill", "shapes")) { val w = step(); w.text.indices.forEach { w.type(it, "987654321") }; val d = step(); d.resume(w.draft()); assertEquals(w.text.toList(), d.text.toList()); var last: Any? = null; repeat(3) { if (last == null) last = w.check() }; assertNotNull("${m.id} ${b.k} stays open", last) }
+        }
+        assertTrue("$n questions", n > 300)
+    }
     @Test fun explainingWithoutBuildingIsAGap() { repeat(2) { mind.record(node, Facet.Explain, 1.0, 1.0) }; val g = mind.gaps().single(); assertEquals(Facet.Build, g.weak); val p = plan.plan(50); assertTrue(p.headline, p.headline.contains("Time to build it")); assertTrue(p.items.any { it.kind == Planner.Kind.Build && it.node == node }) }
     @Test fun mistakesAreCountedByKind() { repeat(3) { mind.record(node, Facet.Build, 0.0, 1.0, "shape") }; mind.record(node, Facet.Build, 0.0, 1.0, "mask"); mind.record(node, Facet.Build, 0.0, 1.0, "syntax"); assertEquals(listOf("shape" to 3, "mask" to 1), mind.residuals().map { it.tag to it.count }) }
     @Test fun plansFitTheTimeAndGiveReasons() { for (b in listOf(10, 25, 50, 90)) { val p = plan.plan(b); assertTrue(p.items.isNotEmpty()); assertTrue(p.items.all { it.why.isNotBlank() }) }; assertEquals("nothing is known, so nothing to repeat", 0, plan.plan(25).items.count { it.kind == Planner.Kind.Recall }) }

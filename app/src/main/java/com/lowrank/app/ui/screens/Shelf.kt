@@ -177,11 +177,11 @@ fun SettingsScreen() {
                 }
                 Section("Your data") {
                     Say("Stored only on this phone.", Type.small, k.muted); Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Quiet("Save a backup") { save.launch("lowrank-backup.json") }; Quiet("Restore") { load.launch(arrayOf("*/*")) } }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Quiet("Save a backup") { save.launch("lowrank-backup.json") }; Quiet("Restore") { load.launch(arrayOf("*/*")) } }
                     Link(if (sure) "Yes, erase my progress for good" else "Erase progress", color = if (sure) k.bad else k.muted) { if (sure) { s.store.wipe(); s.mind.reload(); sure = false; note = "Progress erased. Your Bench files are untouched." } else sure = true }
                 }
                 if (note.isNotEmpty()) Say(note, Type.voice, k.act, Modifier.padding(top = 14.dp))
-                Section("About") { Say("Low Rank 1.0. Python 3.8 and PyTorch 1.8.1 run on this device, with small back-ports so current idioms work. Prose is set in Recursive (SIL Open Font License), mathematics by JLaTeXMath, colour by the batlow map of Fabio Crameri. The digits data set comes from the UCI repository, the text corpus from Shakespeare.", Type.small, k.muted) }
+                Section("About") { Say("Low Rank ${remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }}. Python 3.8 and PyTorch 1.8.1 run on this device, with small back-ports so current idioms work. Prose is set in Recursive (SIL Open Font License), mathematics by JLaTeXMath, colour by the batlow map of Fabio Crameri. The digits data set comes from the UCI repository, the text corpus from Shakespeare.", Type.small, k.muted) }
             }
         }
     }
@@ -206,7 +206,8 @@ fun WelcomeScreen() {
         Triple("I know Python and the maths", "Linear algebra, calculus and probability are familiar.", c.core.nodes.filter { it.land == "py" || it.land == "math" }.map { it.id }),
         Triple("I train networks in PyTorch", "Start with modern architectures and systems.", c.core.nodes.filter { it.land in setOf("py", "math", "nets", "torch") && it.idea != "share" && it.id != "lookup.torch" }.map { it.id }),
     )
-    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+    androidx.activity.compose.BackHandler(step > 0) { step-- }
+    Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.page().padding(top = 36.dp, bottom = 24.dp)) {
                 when (step) {
@@ -218,7 +219,7 @@ fun WelcomeScreen() {
                     }
                     1 -> { Say("Where do you start?", Type.poster); Spacer(Modifier.height(18.dp))
                         levels.forEachIndexed { i, (t, d, _) -> Row(Modifier.fillMaxWidth().heightIn(min = 66.dp).tap(t) { start = i }, verticalAlignment = Alignment.CenterVertically) { Canvas(Modifier.size(16.dp)) { drawRect(if (start == i) k.act else k.raised) }; Spacer(Modifier.width(14.dp)); Column { Say(t, if (start == i) Type.head else Type.body); Say(d, Type.small, k.muted) } } }
-                        Say("You will not be taught what you already know, but you will be asked about it soon. A wrong answer brings the topic back.", Type.small, k.muted, Modifier.padding(top = 16.dp)) }
+                        Say("You start with a lesson either way. What you already know is not taught again, only checked with a few quick questions now and then.", Type.small, k.muted, Modifier.padding(top = 16.dp)) }
                     else -> { Say("Where do you want to get?", Type.poster); Spacer(Modifier.height(18.dp)); GoalList(goal) { goal = it }
                         val need = remember(goal) { c.closure(Planner.GOALS.first { it.id == goal }.targets(c)).size }
                         Say("This route needs $need of ${c.core.nodes.size} nodes. You can change it at any time.", Type.small, k.muted, Modifier.padding(top = 16.dp)) }

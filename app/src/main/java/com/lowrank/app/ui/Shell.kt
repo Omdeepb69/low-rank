@@ -41,8 +41,8 @@ sealed interface Route {
     data object Settings : Route
     data object Welcome : Route
 
-    /** Focused work hides the navigation. */
-    val quiet get() = this is Session || this is Problem || this is Recall || this is Welcome || this is LabPage
+    /** The tabs are always there, except before there is anything to switch to. */
+    val alone get() = this is Welcome
     fun save(): String = when (this) {
         is Tab -> "tab:$name"; is Node -> "node:$id"; is Session -> "session:$id"; is Problem -> "problem:$id"; is Template -> "template:$id"; is LabPage -> "lab:$id"
         Recall -> "recall:"; Report -> "report:"; Settings -> "settings:"; Welcome -> "welcome:"
@@ -69,6 +69,7 @@ class Nav(private val store: Store, exists: (Route) -> Boolean = { true }) {
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) else if (top != Route.Tab.Now) { stack[0] = Route.Tab.Now }; keep() }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Root(s: Services) {
     val dark = when (s.theme) { "light" -> false; "system" -> isSystemInDarkTheme(); else -> true }
@@ -79,16 +80,17 @@ fun Root(s: Services) {
     CompositionLocalProvider(LocalInk provides k, LocalServices provides s) {
         Studied(s)
         BackHandler(s.nav.stack.size > 1) { s.nav.back() }
-        BoxWithConstraints(Modifier.fillMaxSize().background(k.ground).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))) {
-            val wide = maxWidth >= 720.dp
+        // safeDrawing includes the system bars and the keyboard, so nothing on any screen can end up behind them.
+        BoxWithConstraints(Modifier.fillMaxSize().background(k.ground).windowInsetsPadding(WindowInsets.safeDrawing)) {
+            val wide = maxWidth >= 720.dp; val typing = WindowInsets.isImeVisible
             CompositionLocalProvider(LocalWide provides wide) {
                 val top = s.nav.top
                 if (wide) Row {
-                    if (!top.quiet) Column(Modifier.width(104.dp).fillMaxHeight().padding(top = 24.dp, start = 20.dp)) { Words(s, true) }
+                    if (!top.alone) Column(Modifier.width(104.dp).fillMaxHeight().padding(top = 24.dp, start = 20.dp)) { Words(s, true) }
                     Screen(s, Modifier.weight(1f))
                 } else Column {
                     Screen(s, Modifier.weight(1f))
-                    if (!top.quiet) Column { Rule(); Row(Modifier.fillMaxWidth().navigationBarsPadding().height(56.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) { CapText(1.1f) { Words(s, false) { Modifier.weight(it.label.length + 3f) } } } }
+                    if (!top.alone && !typing) Column { Rule(); Row(Modifier.fillMaxWidth().height(56.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) { CapText(1.1f) { Words(s, false) { Modifier.weight(it.label.length + 3f) } } } }
                 }
             }
         }

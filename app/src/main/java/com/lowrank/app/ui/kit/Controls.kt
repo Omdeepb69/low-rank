@@ -5,6 +5,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -43,19 +45,42 @@ fun Modifier.tap(label: String? = null, role: Role = Role.Button, enabled: Boole
 
 @Composable
 fun Act(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) = Box(
-    modifier.heightIn(min = 52.dp).clip(Corner).background(if (enabled) ink.act else ink.line).tap(enabled = enabled, onClick = onClick).padding(horizontal = 22.dp, vertical = 14.dp),
+    modifier.heightIn(min = 52.dp).clip(Corner).background(if (enabled) ink.act else ink.line).tap(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
     contentAlignment = Alignment.Center,
-) { Say(text, Type.head, if (enabled) ink.onAct else ink.muted, maxLines = 1) }
+) { Say(text, Type.head.copy(textAlign = TextAlign.Center), if (enabled) ink.onAct else ink.muted) }
 
 @Composable
 fun Quiet(text: String, modifier: Modifier = Modifier, color: Color = ink.text, enabled: Boolean = true, onClick: () -> Unit) = Box(
-    modifier.heightIn(min = 48.dp).clip(Corner).border(1.dp, ink.line, Corner).tap(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+    modifier.heightIn(min = 48.dp).clip(Corner).border(1.dp, ink.line, Corner).tap(enabled = enabled, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
     contentAlignment = Alignment.Center,
-) { Say(text, Type.smallBold.copy(fontSize = Type.body.fontSize * .94), if (enabled) color else ink.muted, maxLines = 1) }
+) { Say(text, Type.smallBold.copy(fontSize = Type.body.fontSize * .94, textAlign = TextAlign.Center), if (enabled) color else ink.muted) }
 
 @Composable
 fun Link(text: String, modifier: Modifier = Modifier, color: Color = ink.act, onClick: () -> Unit) =
     Box(modifier.heightIn(min = 48.dp).tap(onClick = onClick), contentAlignment = Alignment.CenterStart) { Say(text, Type.smallBold.copy(fontSize = Type.body.fontSize * .94), color) }
+
+enum class Mark { Open, Right, Wrong, Dim }
+
+/** An answer to tap. After the choice it says in words and colour whether it was right, and stays readable. */
+@Composable
+fun Choice(text: String, mark: Mark, why: String = "", onClick: () -> Unit) {
+    val k = ink; val edge = when (mark) { Mark.Right -> k.good; Mark.Wrong -> k.bad; else -> k.line }
+    Column(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(Corner).background(if (mark == Mark.Dim) Color.Transparent else k.raised).border(if (mark == Mark.Right || mark == Mark.Wrong) 2.dp else 1.dp, edge, Corner)
+        .tap(enabled = mark == Mark.Open, onClick = onClick).semantics { contentDescription = text.replace("**", "").replace("`", ""); if (mark == Mark.Right) stateDescription = "right"; if (mark == Mark.Wrong) stateDescription = "wrong" }
+        .padding(horizontal = 14.dp, vertical = 13.dp), verticalArrangement = Arrangement.Center) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RichLine(text, Type.body, if (mark == Mark.Dim) k.muted else k.text, Modifier.weight(1f))
+            if (mark == Mark.Right || mark == Mark.Wrong) Say(if (mark == Mark.Right) "\u2713" else "\u2717", Type.codeBold, edge, Modifier.padding(start = 10.dp))
+        }
+        if (why.isNotEmpty()) RichLine(why, Type.voice, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+/** The place of the next action: always at the bottom, always in view, above the keyboard. */
+@Composable
+fun ActionBar(content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().background(ink.ground), horizontalAlignment = Alignment.CenterHorizontally) {
+    Rule(); Column(Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), content = content)
+}
 
 /** A row of words, one of which is on. */
 @Composable
@@ -112,11 +137,13 @@ fun Slide(name: String, value: Float, range: ClosedFloatingPointRange<Float>, mo
 }
 
 @Composable
-fun Entry(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, hint: String = "", style: TextStyle = Type.body, number: Boolean = false, single: Boolean = true, onDone: () -> Unit = {}) {
+fun Entry(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, hint: String = "", style: TextStyle = Type.body, single: Boolean = true, label: String = hint, onDone: () -> Unit = {}) {
     val k = ink
-    BasicTextField(value, onChange, modifier.heightIn(min = 48.dp).clip(Corner).background(k.raised).padding(horizontal = 14.dp, vertical = 12.dp),
+    val src = remember { MutableInteractionSource() }; val on by src.collectIsFocusedAsState()
+    BasicTextField(value, onChange, modifier.heightIn(min = 48.dp).semantics { contentDescription = label }.clip(Corner).background(k.raised).border(if (on) 2.dp else 1.dp, if (on) k.act else k.line, Corner).padding(horizontal = 14.dp, vertical = 12.dp),
+        interactionSource = src,
         textStyle = style.copy(color = k.text), cursorBrush = SolidColor(k.act), singleLine = single,
-        keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Number else KeyboardType.Text, imeAction = if (single) ImeAction.Done else ImeAction.Default),
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = !single, keyboardType = KeyboardType.Text, imeAction = if (single) ImeAction.Done else ImeAction.Default),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
         decorationBox = { inner -> Box { if (value.isEmpty()) Say(hint, style, k.muted); inner() } })
 }

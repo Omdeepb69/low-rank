@@ -36,7 +36,10 @@ class FlowTest {
     private fun open(r: Route? = null) { if (r != null) store.set("welcomed", "1"); s = Services(content, store, HostLab()) { now }; rule.setContent { Root(s) }; if (r != null) rule.runOnIdle { s.nav.go(r) }; rule.waitForIdle() }
     private fun shot(n: String) { rule.waitForIdle(); val v = rule.activity.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); rule.runOnIdle { v.draw(android.graphics.Canvas(b)) }; val d = File(System.getProperty("shots")!!).apply { mkdirs() }; File(d, "flow-$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
     private fun tap(t: String, sub: Boolean = false) { rule.onAllNodesWithText(t, substring = sub).onFirst().performClick(); rule.waitForIdle() }
-    private fun see(t: String, seconds: Int = 40) = rule.waitUntil("text: $t", seconds * 1000L) { rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun press(t: String) { rule.onAllNodes(hasText(t) and hasClickAction()).onLast().performClick(); rule.waitForIdle() }
+    private fun tapDesc(t: String) { rule.onAllNodes(hasContentDescription(t.replace("**", "").replace("`", "")) and hasClickAction() and isEnabled()).onLast().performScrollTo().performClick(); rule.waitForIdle() }
+    /** Waits for one of the texts, separated by |. */
+    private fun see(t: String, seconds: Int = 40) = rule.waitUntil("text: $t", seconds * 1000L) { t.split('|').any { rule.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() } }
     /** The run must really end: the button offers a new run again. */
     private fun ended() { rule.waitUntil("the run ends", 20_000) { rule.onAllNodesWithText("Stop").fetchSemanticsNodes().isEmpty() }; rule.waitForIdle() }
     private fun editor() = rule.onNode(hasContentDescription("Code editor") and hasSetTextAction())
@@ -63,9 +66,78 @@ class FlowTest {
         val again = Services(content, store, HostLab()) { now }; assertEquals(Route.Session(id), again.nav.top); assertEquals(1, again.mind.progress[id]!!.step); assertTrue(again.planner.nextSession()!!.id == id)
     }
 
-    @Test fun recallMovesQuestionsAway() {
-        store.set("welcomed", "1"); val pre = Learner(content, store) { now }; pre.introduce(content.core.cards[0].node); now += 2 * Fsrs.DAY; val n = pre.due(now).size
-        open(Route.Recall); see("$n left"); tap("Show the answer"); shot("recall"); tap("Good"); see("${n - 1} left"); assertEquals(n - 1, s.mind.due().size)
+    @Test fun recallCanBeAnsweredByTapping() {
+        store.set("welcomed", "1"); val pre = Learner(content, store) { now }; content.core.cards.map { it.node }.distinct().take(2).forEach(pre::introduce); now += 2 * Fsrs.DAY; val due = pre.due(now); val n = due.size
+        open(Route.Recall); see("$n left"); see("Matrix"); shot("recall")
+        // a right answer
+        tapDesc(due[0].right); see("Right."); shot("recall-right"); val rested = s.mind.cards[due[0].id]!!.due; tap("Next"); see("${n - 1} left"); assertTrue(s.mind.cards[due[0].id]!!.due > rested); assertEquals(n - 1, s.mind.due().size)
+        // a wrong one comes back in this sitting, and the right answer is shown
+        tapDesc(due[1].wrong[0]); see("Not quite"); shot("recall-wrong"); tap("Next"); see("${n - 1} left"); assertEquals(1, s.mind.cards[due[1].id]!!.lapses)
+        // not knowing is allowed, and an answer counts even without "Next"
+        tap("I do not know"); see("Here is the answer"); rule.runOnIdle { s.nav.go(Route.Tab.Now) }; rule.waitForIdle(); assertEquals(1, s.mind.cards[due[2].id]!!.reps)
+    }
+
+    @Test fun aSittingOfQuestionsEnds() {
+        store.set("welcomed", "1"); val pre = Learner(content, store) { now }; pre.introduce(content.core.cards[0].node); now += 2 * Fsrs.DAY; val n = pre.due(now).size; open(Route.Recall)
+        repeat(2 * n) { tap("I do not know"); tap("Next") }; see("Done. 0 of $n right."); press("Done"); assertEquals(Route.Tab.Now, s.nav.top)
+    }
+
+    /** The first minutes for every kind of beginner: a lesson, never an exam. */
+    @Test fun everyStartBeginsWithALesson() {
+        for ((i, level) in listOf("I have never programmed", "I write Python", "I know Python and the maths", "I train networks in PyTorch").withIndex()) {
+            val db = Store(RuntimeEnvironment.getApplication(), null); s = Services(content, db, HostLab()) { now }; shown.value = s; if (i == 0) rule.setContent { androidx.compose.runtime.key(shown.value) { Root(shown.value!!) } }; rule.waitForIdle()
+            tap("Begin"); tap(level); tap("Next"); tap("Show me the first step"); val p = s.planner.plan(25)
+            assertTrue("$level: ${p.items.map { it.kind }}", p.items.first().kind == Planner.Kind.Learn); assertEquals(level, if (i == 0) 0 else 1, p.items.count { it.kind == Planner.Kind.Check })
+            tap("Start, ", sub = true); assertTrue(level, s.nav.top is Route.Session); see("Continue|Show me|Compare"); see("Matrix"); shot("start-$i")
+            if (i > 0) { rule.runOnIdle { s.nav.go(Route.Tab.Now) }; rule.waitForIdle(); tap("Quick check"); see("left"); tap("I do not know"); see("Next") }
+        }
+    }
+    private val shown = androidx.compose.runtime.mutableStateOf<Services?>(null)
+
+    /** Every lesson, step by step: each question can be answered on the screen, and the button is always there. */
+    @Test fun everyLessonCanBeAnsweredA() = lessons(0)
+    @Test fun everyLessonCanBeAnsweredB() = lessons(1)
+    @Test fun everyLessonCanBeAnsweredC() = lessons(2)
+    @Test fun everyLessonCanBeAnsweredD() = lessons(3)
+    private fun lessons(part: Int) {
+        open(Route.Tab.Now); val seen = HashMap<String, Int>()
+        for ((n, m) in content.core.sessions.withIndex()) {
+            if (n % 4 != part) continue
+            val steps = content.session(m.id).blocks; rule.runOnIdle { s.nav.go(Route.Tab.Now); s.mind.saveProgress(Store.Progress(m.id, 0, 0, now, "")) }
+            // Programs, labs and texts have their own tests. Here the lesson jumps from question to question.
+            for ((i, b) in steps.withIndex()) {
+                if (b.k !in com.lowrank.app.ui.screens.Step.ASKS) continue
+                val done = org.json.JSONObject(); (0 until i).filter { steps[it].k in com.lowrank.app.ui.screens.Step.ASKS }.forEach { done.put("$it", when (steps[it].k) { "predict" -> "0"; "reflect" -> "Yes|x"; else -> "ok" }) }
+                rule.runOnIdle { s.nav.go(Route.Tab.Now); s.mind.saveProgress(Store.Progress(m.id, i, 0, now, done.toString())) }; rule.waitForIdle(); rule.runOnIdle { s.nav.go(Route.Session(m.id)) }; rule.waitForIdle(); rule.onNode(hasScrollToIndexAction()).performScrollToIndex(i + 1); rule.waitForIdle()
+                val at = "${m.id} step ${i + 1} (${b.k})"; val turn = seen.merge(b.k, 1, Int::plus)!!
+                try { if (turn % 3 == 0 && b.k != "reflect") tap("Show me") else answer(b) } catch (e: Throwable) { throw AssertionError("$at: ${e.message?.take(300)}", e) }
+                assertTrue("$at was not counted", org.json.JSONObject(s.mind.progress[m.id]!!.answers).has("$i"))
+                val go = rule.onNodeWithText(if (i == steps.size - 1) "Finish" else "Continue"); go.assertIsDisplayed()
+            }
+        }
+        println("part $part: $seen")
+    }
+    private fun answer(b: Block) {
+        fun list() = rule.onNode(hasScrollToIndexAction())
+        fun type(label: String, v: String) { list().performScrollToNode(hasAnyDescendant(hasContentDescription(label)) or hasContentDescription(label)); rule.onAllNodesWithContentDescription(label).onLast().performScrollTo().performTextReplacement(v) }
+        when (b.k) {
+            "predict" -> tapDesc(b.opts.first { it.ok }.t)
+            "number" -> { type("Type a number", com.lowrank.app.ui.screens.Step.plain(b.answer)); tap("Check") }
+            "fill" -> { b.blanks.forEachIndexed { i, v -> type("Blank ${i + 1}", v[0]) }; tap("Check") }
+            "shapes" -> { content.shapeRows(b).forEachIndexed { i, r -> type("Shape ${i + 1}", r.dims.joinToString(", ")) }; tap("Check") }
+            "parsons" -> { b.lines.forEachIndexed { i, l -> rule.onAllNodesWithContentDescription(l)[if (b.lines.take(i).any { it == l }) b.lines.take(i).count { it == l } else 0].performScrollTo().performClick() }; tap("Check") }
+            "bug" -> rule.onAllNodes(SemanticsMatcher("line ${b.line + 1}") { n -> n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription) { emptyList() }.any { it.startsWith("Line ${b.line + 1}:") } } and isEnabled()).onLast().performScrollTo().performClick()
+            "reflect" -> { type("Your answer", "because"); tap("Compare"); tap("Yes") }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test fun halfAnAnswerSurvivesLeaving() {
+        val m = content.core.sessions.first { x -> content.session(x.id).blocks.any { it.k == "reflect" } }; val i = content.session(m.id).blocks.indexOfFirst { it.k == "reflect" }
+        val done = org.json.JSONObject(); content.session(m.id).blocks.take(i).forEachIndexed { n, b -> if (b.k in com.lowrank.app.ui.screens.Step.ASKS) done.put("$n", "0") }; store.set("welcomed", "1"); Learner(content, store) { now }.saveProgress(Store.Progress(m.id, i, 0, now, done.toString()))
+        open(Route.Session(m.id)); rule.onNodeWithContentDescription("Your answer").performScrollTo().performTextReplacement("half a thought"); rule.waitForIdle(); tap("Shelf"); assertEquals(Route.Tab.Shelf, s.nav.top)
+        assertTrue(s.mind.progress[m.id]!!.answers.contains("half a thought")); rule.runOnIdle { s.nav.go(Route.Session(m.id)) }; see("half a thought"); shot("draft")
+        val again = Services(content, store, HostLab()) { now }; assertEquals("half a thought", com.lowrank.app.ui.screens.Run(again, content.session(m.id)).at(i).text[0])
     }
 
     @Test fun benchPlotsInspectsAndStops() {

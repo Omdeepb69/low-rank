@@ -25,7 +25,7 @@ import kotlinx.serialization.Serializable
 ) { val load get() = concept + code }
 
 @Serializable data class TemplateMeta(val id: String, val title: String, val group: String, val node: String, val runs: Boolean, val what: String)
-@Serializable data class Card(val id: String, val node: String, val facet: String, val q: String, val a: String)
+@Serializable data class Card(val id: String, val node: String, val facet: String, val q: String, val a: String, val right: String = "", val wrong: List<String> = emptyList())
 
 @Serializable data class Core(
     val version: Int, val ideas: List<Idea>, val lands: List<Land>, val nodes: List<Node>,

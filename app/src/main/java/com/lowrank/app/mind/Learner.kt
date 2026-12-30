@@ -94,6 +94,9 @@ class Learner(val content: Content, val store: Store, val clock: () -> Long = Sy
         return interleave(list) { it.node.substringBefore('.') }
     }
 
+    /** A question about something the learner only said they know. It is a check, not a memory about to fade. */
+    fun unchecked(card: Card) = card.node in claims && !touched(card.node) && (cards[card.id]?.reps ?: 0) == 0
+
     fun nextInterval(card: Card, g: Fsrs.Grade): Long {
         val (m, now) = memoryAfter(card, g) to clock()
         return Fsrs.due(now, m, g) - now

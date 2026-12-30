@@ -24,7 +24,7 @@ import com.lowrank.app.ui.page
 
 fun Services.open(i: Planner.Item) = nav.go(routeOf(i))
 fun routeOf(i: Planner.Item): Route = when (i.kind) {
-    Planner.Kind.Recall -> Route.Recall
+    Planner.Kind.Recall, Planner.Kind.Check -> Route.Recall
     Planner.Kind.Learn, Planner.Kind.Paper -> Route.Session(i.id)
     Planner.Kind.Build -> Route.Problem(i.id)
 }
@@ -88,7 +88,7 @@ private fun MinuteColumn(s: Services, plan: Planner.Plan) {
                     Say(item.why, Type.small, k.muted, Modifier.padding(top = 4.dp))
                 }
                 val idea = s.content.ideas[item.node.substringBefore('.')]
-                if (idea != null && item.kind != Planner.Kind.Recall) Box(Modifier.padding(top = 4.dp, start = 8.dp)) { Tex(idea.tex, size = Type.small.fontSize, color = k.muted) }
+                if (idea != null && !item.kind.asks) Box(Modifier.padding(top = 4.dp, start = 8.dp)) { Tex(idea.tex, size = Type.small.fontSize, color = k.muted) }
             }
         }
         Row { Box(Modifier.width(44.dp)) { Say("$at", Type.codeSmall, k.muted) } }

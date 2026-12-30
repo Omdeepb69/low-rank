@@ -50,5 +50,7 @@ class ShotsTest {
     @Test fun labs() = tour("lab", services(true), LABS.keys.map { it to Route.LabPage(it) })
     @Test @Config(sdk = [35], qualifiers = "w1100dp-h800dp-land-mdpi") fun tablet() = tour("tablet", services(true), tabs + pages)
     @Test @Config(sdk = [35], qualifiers = "w891dp-h411dp-land-hdpi") fun landscape() = tour("land", services(true), tabs + pages)
+    /** The first minutes on the narrowest common phone. */
+    @Test @Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi", fontScale = 1.15f) fun first() = tour("first", services(false), tabs + pages.filter { it.first in setOf("session", "welcome") } + ("beginner" to Route.Session("first-function")))
     @Test @Config(sdk = [35], qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.5f) fun smallWithLargeText() = tour("small", services(true), tabs + pages)
 }

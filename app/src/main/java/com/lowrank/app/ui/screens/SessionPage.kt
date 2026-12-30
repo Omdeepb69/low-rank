@@ -1,9 +1,9 @@
 package com.lowrank.app.ui.screens
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,6 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.LocalPinnableContainer
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -33,68 +37,106 @@ import com.lowrank.app.ui.Route
 import com.lowrank.app.ui.kit.*
 import com.lowrank.app.ui.labs.LABS
 import com.lowrank.app.ui.page
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import kotlin.math.abs
 import kotlin.random.Random
 
-/** Remembers answers per step, so a session can be left and resumed anywhere. */
+/** Remembers answers and drafts per step, so a session can be left and resumed anywhere. */
 @Stable
 class Run(val s: Services, val session: Session) {
     private val saved = s.mind.progress[session.id]
-    var step by mutableIntStateOf(if ((saved?.done ?: 0) > 0) session.blocks.size else (saved?.step ?: 0)); private set
+    private var done = saved?.done ?: 0L
+    val total = session.blocks.size
+    var step by mutableIntStateOf((saved?.step ?: 0).coerceIn(0, total)); private set
     val answers = mutableStateMapOf<Int, String>()
+    private val drafts = HashMap<Int, JSONObject>()
+    private val steps = HashMap<Int, Step>()
     private val before = session.teaches.associateWith { s.mind.strength(it) }
     private var sum = 0.0; private var n = 0
 
-    init { saved?.answers?.takeIf { it.isNotEmpty() }?.let { val o = JSONObject(it); o.keys().forEach { k -> answers[k.toInt()] = o.getString(k) } } }
+    init {
+        saved?.answers?.takeIf { it.isNotEmpty() }?.let { runCatching { JSONObject(it) }.getOrNull() }?.let { o -> o.keys().forEach { k ->
+            k.toIntOrNull()?.let { i -> answers[i] = o.getString(k) }
+            if (k == "drafts") o.getJSONObject(k).let { d -> d.keys().forEach { i -> drafts[i.toInt()] = d.getJSONObject(i) } }
+        } }
+    }
 
-    private fun save(done: Long = saved?.done ?: 0) = s.mind.saveProgress(Store.Progress(session.id, step, done, s.mind.clock(), JSONObject(answers.mapKeys { it.key.toString() }).toString()))
+    /** The state of one step. It belongs to the session and not to the screen, so scrolling cannot lose it. */
+    fun at(i: Int): Step = steps.getOrPut(i) { val b = session.blocks[i]
+        Step(b, if (b.k == "shapes") s.content.shapeRows(b) else emptyList()).also { st -> val a = answers[i]; if (a != null) st.restore(a) else drafts[i]?.let { d -> runCatching { st.resume(d) } } } }
+    fun answered(i: Int) = i in answers || session.blocks[i].k !in Step.ASKS
+    /** The step the button at the bottom belongs to: the first open question, or else the last visible step. */
+    val now get() = (0..minOf(step, total - 1)).firstOrNull { !answered(it) } ?: minOf(step, total - 1)
 
-    fun answer(i: Int, a: String, score: Double?, facet: Learner.Facet, tag: String = "", weight: Double = .35) {
-        val again = i in answers
-        answers[i] = a
-        if (score != null && !again) {
-            s.mind.record(session.blocks[i].node.ifEmpty { session.teaches.first() }, facet, score, weight, tag, "session:${session.id}")
-            sum += score; n++
-        }
+    private fun save() {
+        val o = JSONObject(answers.mapKeys { it.key.toString() })
+        val open = steps.filter { it.key !in answers && it.value.touched }
+        if (open.isNotEmpty()) o.put("drafts", JSONObject().apply { open.forEach { (i, st) -> put(i.toString(), st.draft()) } })
+        s.mind.saveProgress(Store.Progress(session.id, step, done, s.mind.clock(), o.toString()))
+    }
+    /** Keeps what is typed but not yet checked. */
+    fun keep() { if (steps.any { it.key !in answers && it.value.touched }) save() }
+
+    fun finish(i: Int, r: Step.Result?) {
+        if (r == null || i in answers) return
+        answers[i] = r.answer
+        s.mind.record(session.blocks[i].node.ifEmpty { session.teaches.first() }, r.facet, r.score, r.weight, r.tag, "session:${session.id}")
+        sum += r.score; n++
         save()
     }
 
-    fun next() { if (step < session.blocks.size) { step++; if (step == session.blocks.size) finish() else save() } }
+    /** The last visible step. A text and the program it talks about arrive together: "run this" must have something to run. */
+    val last get() = if (step + 1 < total && session.blocks[step].k == "text" && session.blocks[step + 1].k == "code") step + 1 else step
 
-    private fun finish() {
-        val first = !s.mind.finished(session.id)
-        if (first) {
+    fun next() { if (step < total) { step = last + 1; if (step == total) end() else save() } }
+
+    private fun end() {
+        if (!s.mind.finished(session.id)) {
             // Topics taught together share the result, unless a step already spoke for one of them.
             val score = if (n == 0) .7 else sum / n
             session.teaches.forEach { if ((s.mind.facet(it, Learner.Facet.Explain)?.n ?: 0.0) < .6) s.mind.record(it, Learner.Facet.Explain, score, .6, source = "session:${session.id}") }
             session.teaches.forEach(s.mind::introduce)
         }
-        save(s.mind.clock())
+        done = s.mind.clock(); save()
     }
+    fun again() { step = 0; answers.clear(); steps.clear(); drafts.clear(); sum = 0.0; n = 0; save() }
     fun gained() = session.teaches.map { Triple(it, before[it] ?: 0.0, s.mind.strength(it)) }
 }
-
-/** Active steps must be answered before the page grows. Text only needs a tap. */
-private fun answered(b: Block, r: Run, i: Int) = b.passive || b.k in setOf("code", "lab", "problem") || i in r.answers
 
 @Composable
 fun SessionScreen(id: String) {
     val s = LocalServices.current; val k = ink
     val session = remember(id) { s.content.session(id) }
     val run = remember(id) { Run(s, session) }
-    val list = rememberLazyListState(initialFirstVisibleItemIndex = if (run.step in 1 until session.blocks.size) run.step + 1 else 0)
-    val scope = rememberCoroutineScope()
-    val total = session.blocks.size
+    val total = run.total
+    // Item 0 is the title, so step i is item i + 1.
+    val list = rememberLazyListState(initialFirstVisibleItemIndex = if (run.step in 1 until total) run.step + 1 else 0)
+    val focus = LocalFocusManager.current
     LaunchedEffect(Unit) { if (session.blocks.any { it.k == "code" && !it.slow }) s.lab.warm() }
+    DisposableEffect(run) { onDispose { run.keep() } }
+    val i = run.now; val st = run.at(i)
+    LaunchedEffect(st.text.toList(), st.picks.toList()) { delay(500); run.keep() }
+    // These run after the new step is laid out. Scrolling before that would stop short of it.
+    val first = remember(run) { intArrayOf(run.step) }
+    LaunchedEffect(run.step) { if (first[0] != run.step) { first[0] = run.step; focus.clearFocus(); withFrameNanos {}; list.animateScrollToItem(run.step + 1) } }
+    LaunchedEffect(i, st.tries, st.picks.size, st.open, st.over) {
+        if (st.over) focus.clearFocus()
+        if (st.tries == 0 && !st.over && !st.open) return@LaunchedEffect
+        withFrameNanos {}; withFrameNanos {}
+        // Feedback appears at the end of a step. Bring it into view.
+        val item = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i + 1 } ?: return@LaunchedEffect
+        val hidden = item.offset + item.size - list.layoutInfo.viewportEndOffset
+        if (hidden > 0) list.animateScrollBy(if (st.b.k == "predict") minOf(hidden, maxOf(0, item.offset)).toFloat() else hidden.toFloat())
+    }
     Column(Modifier.fillMaxSize()) {
-        PageTop(if (session.kind == "paper") "${session.authors}, ${session.year}" else session.title) { Say("${minOf(run.step + 1, total)}/$total", Type.codeSmall, k.muted) }
+        PageTop(if (session.kind == "paper") "${session.authors}, ${session.year}" else session.title) { Say("${minOf(run.last + 1, total)}/$total", Type.codeSmall, k.muted) }
         Canvas(Modifier.fillMaxWidth().height(3.dp)) {
             val w = size.width / total
-            for (i in 0 until total) drawRect(if (i < run.step) k.heat(.35f + .6f * i / total) else k.raised, Offset(i * w, 0f), Size(w - 2f, size.height))
+            for (n in 0 until total) drawRect(if (n < run.step) k.heat(.35f + .6f * n / total) else k.raised, Offset(n * w, 0f), Size(w - 2f, size.height))
         }
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), list, contentPadding = PaddingValues(top = 26.dp, bottom = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), list, contentPadding = PaddingValues(top = 26.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             item(key = "head") {
                 Column(Modifier.page().padding(bottom = 26.dp)) {
                     Say(session.title, Type.title.copy(fontSize = Type.poster.fontSize * .84, lineHeight = Type.poster.lineHeight * .86))
@@ -102,17 +144,33 @@ fun SessionScreen(id: String) {
                     if (session.url.isNotEmpty()) Say(session.url.removePrefix("https://"), Type.codeSmall, k.muted, Modifier.padding(top = 10.dp))
                 }
             }
-            itemsIndexed(session.blocks.take(run.step + 1), key = { i, _ -> i }) { i, b ->
-                Column(Modifier.page().animateContentSize().padding(bottom = 30.dp)) {
-                    BlockView(b, i, run)
-                    if (i == run.step) {
-                        val ready = answered(b, run, i)
-                        if (ready) { Spacer(Modifier.height(18.dp)); Quiet(if (i == total - 1) "Finish" else "Continue", color = k.act) { run.next(); scope.launch { list.animateScrollToItem(run.step + 1) } } }
-                    }
-                }
+            itemsIndexed(session.blocks.take(run.last + 1), key = { n, _ -> n }) { n, b ->
+                Column(Modifier.page().padding(bottom = 30.dp)) { BlockView(b, n, run) }
             }
             if (run.step >= total) item(key = "end") { Column(Modifier.page()) { Summary(s, run) } }
         }
+        SessionBar(s, run, i, st)
+    }
+}
+
+/** What to do next. Every question can be answered or given up here, and nothing on the page can push this away. */
+@Composable
+private fun SessionBar(s: Services, run: Run, i: Int, st: Step) = ActionBar {
+    val k = ink
+    @Composable fun line(main: @Composable RowScope.() -> Unit) = Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) { main() }
+    @Composable fun giveUp() = Quiet("Show me", color = k.muted) { run.finish(i, st.reveal()) }
+    when {
+        run.step >= run.total -> { val next = s.queue.getOrNull(1); Act(if (next != null) "Next: ${next.kind.label.lowercase()}, ${next.minutes} min" else "Done", Modifier.fillMaxWidth()) { s.advance() } }
+        run.answered(i) -> Act(if (run.last == run.total - 1) "Finish" else "Continue", Modifier.fillMaxWidth()) { run.next() }
+        st.b.k == "predict" || st.b.k == "bug" -> line { Say(if (st.picks.isNotEmpty()) "Not that one. Try again." else if (st.b.k == "bug") "Tap the wrong line." else "Tap your answer.", Type.body, k.muted, Modifier.weight(1f)); giveUp() }
+        st.b.k == "reflect" && st.open -> {
+            Say("Did you name the reason, not only the fact?", Type.small, k.muted, Modifier.padding(bottom = 8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Yes" to 1.0, "Partly" to .55, "I missed it" to .1).forEach { (word, v) -> Quiet(word) { run.finish(i, st.judge(word, v)) } }
+            }
+        }
+        st.b.k == "reflect" -> Act("Compare", Modifier.fillMaxWidth()) { run.finish(i, st.check()) }
+        else -> line { Act("Check", Modifier.weight(1f)) { run.finish(i, st.check()) }; giveUp() }
     }
 }
 
@@ -136,9 +194,7 @@ private fun Summary(s: Services, run: Run) {
     }
     val open = run.session.blocks.filter { it.k == "problem" && !s.mind.solved(it.id) }
     if (open.isNotEmpty()) { Say("Still open", Type.head, modifier = Modifier.padding(top = 22.dp)); open.forEach { b -> c.problems[b.id]?.let { p -> ProblemLine(p, false) { s.nav.go(Route.Problem(p.id)) } } } }
-    Spacer(Modifier.height(26.dp))
-    val next = s.queue.getOrNull(1)
-    Act(if (next != null) "Next: ${next.kind.label.lowercase()}, ${next.minutes} min" else "Done", Modifier.fillMaxWidth()) { s.advance() }
+    Link("Start this lesson over", Modifier.padding(top = 18.dp, bottom = 10.dp), k.muted) { run.again() }
 }
 
 // ------------------------------------------------------------------ blocks
@@ -146,69 +202,54 @@ private fun Summary(s: Services, run: Run) {
 @Composable
 fun BlockView(b: Block, i: Int, r: Run) {
     val s = r.s
+    // Labs and programs keep running and keep their results while the learner scrolls away to read.
+    if (b.k == "lab" || b.k == "code") { val pin = LocalPinnableContainer.current; DisposableEffect(pin) { val h = pin?.pin(); onDispose { h?.release() } } }
+    val st = r.at(i); val check = { r.finish(i, st.check()) }
     when (b.k) {
         "text" -> Prose(b.md)
-        "predict" -> Predict(b, r.answers[i]) { a, score, tag -> r.answer(i, a, score, Learner.Facet.Explain, tag) }
-        "number" -> Number(b, r.answers[i]) { a, score -> r.answer(i, a, score, Learner.Facet.Derive, if (score < .5) "math" else "") }
+        "predict" -> Predict(st) { r.finish(i, st.tap(it)) }
+        "number" -> Number(st, check)
         "code" -> RunCode(b, s)
-        "fill" -> Fill(b, r.answers[i]) { a, score -> r.answer(i, a, score, Learner.Facet.Build, if (score < .5) "logic" else "", .3) }
-        "parsons" -> Parsons(b, r.answers[i]) { a, score -> r.answer(i, a, score, Learner.Facet.Build, if (score < .5) "logic" else "", .3) }
-        "shapes" -> Shapes(b, s, r.answers[i]) { a, score -> r.answer(i, a, score, Learner.Facet.Derive, if (score < .7) "shape" else "") }
-        "bug" -> Bug(b, r.answers[i]) { a, score -> r.answer(i, a, score, Learner.Facet.Fix, if (score < .5) b.tag else "") }
+        "fill" -> Fill(st, check)
+        "parsons" -> Parsons(st)
+        "shapes" -> Shapes(st, check)
+        "bug" -> Bug(st) { r.finish(i, st.tap(it)) }
         "lab" -> { val lab = LABS[b.id]; Prose(b.mission); Spacer(Modifier.height(16.dp)); if (lab != null) lab.view() else Say("This lab is missing.", Type.small, ink.bad) }
-        "reflect" -> Reflect(b, r.answers[i]) { a, score -> r.answer(i, a, score, Learner.Facet.Explain, if (score != null && score < .5) "concept" else "", .3) }
+        "reflect" -> Reflect(st)
         "compare" -> CompareTable(b.head, s.content.tableRows(b))
         "problem" -> s.content.problems[b.id]?.let { p -> s.mind.version
-            Say(if (s.mind.solved(p.id)) "Built" else "Now build it", Type.head); Spacer(Modifier.height(4.dp)); ProblemLine(p, s.mind.solved(p.id)) { s.nav.go(Route.Problem(p.id)) } }
+            Say(if (s.mind.solved(p.id)) "Built" else "Now build it", Type.head); Spacer(Modifier.height(4.dp)); ProblemLine(p, s.mind.solved(p.id)) { s.nav.go(Route.Problem(p.id)) }
+            if (!s.mind.solved(p.id)) Say("Open it now, or continue and build it later. It stays in your plan.", Type.small, ink.muted, Modifier.padding(top = 6.dp)) }
     }
 }
 
 @Composable private fun Ask(q: String) = Prose(q, style = Type.body.copy(fontWeight = FontWeight(600)))
 
+@Composable private fun Note(st: Step) { if (st.note.isNotEmpty()) Say(st.note, Type.voice) }
+
 @Composable
-private fun Predict(b: Block, saved: String?, done: (String, Double, String) -> Unit) {
-    val k = ink
+private fun Predict(st: Step, tap: (Int) -> Unit) {
     // Options keep a stable random order, so the position never gives the answer away.
-    val order = remember(b) { b.opts.indices.shuffled(Random(b.q.hashCode())) }
-    var tried by remember { mutableStateOf<List<Int>>(saved?.split(',')?.mapNotNull { it.toIntOrNull() } ?: emptyList()) }
-    val solved = tried.any { b.opts[it].ok }
+    val b = st.b; val order = remember(b) { b.opts.indices.shuffled(Random(b.q.hashCode())) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Ask(b.q)
-        order.forEach { i ->
-            val o = b.opts[i]; val on = i in tried
-            Column(Modifier.fillMaxWidth().border(if (on) 2.dp else 1.dp, if (on) (if (o.ok) k.good else k.bad) else k.line, Corner)
-                .tap(o.t, enabled = !solved && !on) {
-                    tried = tried + i
-                    if (o.ok) done(tried.joinToString(","), when (tried.size) { 1 -> 1.0; 2 -> .35; else -> 0.0 }, if (tried.size > 1) b.opts[tried.first()].tag else "")
-                }.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                RichLine(o.t, Type.body, if (solved && !on) k.muted else k.text)
-                if (on) RichLine(o.why, Type.voice, modifier = Modifier.padding(top = 8.dp))
-            }
-        }
-        if (tried.isNotEmpty() && !solved) Say("Try again. The feedback above narrows it down.", Type.small, k.muted)
+        order.forEach { i -> val o = b.opts[i]; val on = i in st.picks
+            Choice(o.t, when { on && o.ok -> Mark.Right; on -> Mark.Wrong; st.over -> Mark.Dim; else -> Mark.Open }, if (on) o.why else "") { tap(i) } }
     }
 }
 
 @Composable
-private fun Number(b: Block, saved: String?, done: (String, Double) -> Unit) {
-    val k = ink; var t by remember { mutableStateOf(saved ?: "") }; var tries by remember { mutableIntStateOf(0) }; var over by remember { mutableStateOf(saved != null) }; var note by remember { mutableStateOf("") }
-    fun value() = t.trim().replace(',', '.').replace(" ", "").let { x -> if ('/' in x) x.split('/').let { (it[0].toDoubleOrNull() ?: return@let null) / (it.getOrNull(1)?.toDoubleOrNull() ?: return@let null) } else x.toDoubleOrNull() }
-    fun check() {
-        val v = value() ?: run { note = "Type a number."; return }
-        tries++
-        val ok = abs(v - b.answer) <= maxOf(b.tol, abs(b.answer) * 1e-6)
-        if (ok || tries >= 3) { over = true; note = if (ok) "Yes." else "The answer is ${num(b.answer.toFloat())}."; done(t, if (!ok) 0.0 else if (tries == 1) 1.0 else .5) }
-        else note = if (abs(v) > abs(b.answer)) "Too large. Try once more." else "Too small. Try once more."
-    }
+private fun Number(st: Step, check: () -> Unit) {
+    val k = ink; val b = st.b
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Ask(b.q)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Entry(t, { if (!over) t = it }, Modifier.width(170.dp), "your answer", Type.codeBold, number = false, onDone = ::check)
+            Entry(st.text[0], { st.type(0, it) }, Modifier.widthIn(max = 240.dp).weight(1f, fill = false), "Type a number", Type.codeBold, onDone = check)
             if (b.unit.isNotEmpty()) Say(b.unit, Type.body, k.muted)
-            if (!over) Quiet("Check") { check() }
         }
-        if (note.isNotEmpty()) Say(note, Type.voice, if (over && note == "Yes.") k.good else k.text)
-        if (over) RichLine(b.why, Type.voice)
+        Note(st)
+        if (st.over) { val ok = Step.values(st.text[0]).any { abs(it - b.answer) <= maxOf(b.tol, abs(b.answer) * 1e-6) } && !st.shown
+            Say(if (ok) "Right." else "The answer is ${Step.plain(b.answer)}.", Type.head, if (ok) k.good else k.text); RichLine(b.why, Type.voice) }
     }
 }
 
@@ -223,7 +264,7 @@ fun RunCode(b: Block, s: Services) {
         if (b.title.isNotEmpty()) Say(b.title, Type.head)
         CodeView(b.src)
         if (b.slow) Say("This one needs hardware a phone does not have. Read it as you would read a colleague's code.", Type.small, k.muted)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!b.slow) Quiet(if (going != null) "Stop" else if (out.empty) "Run" else "Run again", color = k.act) {
                 if (going != null) { going?.cancel(); going = null } else { out.clear(); going = scope.launch { try { s.lab.submit(Job.Run(mapOf("main.py" to b.src), "main.py")).collect(out::add) } finally { going = null } } }
             }
@@ -236,18 +277,15 @@ fun RunCode(b: Block, s: Services) {
 }
 
 @Composable
-private fun Fill(b: Block, saved: String?, done: (String, Double) -> Unit) {
-    val k = ink; val values = remember { mutableStateListOf<String>().apply { addAll(saved?.split('\u0001') ?: List(b.blanks.size) { "" }) } }
-    var tries by remember { mutableIntStateOf(0) }; var over by remember { mutableStateOf(saved != null) }; var checked by remember { mutableStateOf(saved != null) }
-    fun norm(x: String) = x.replace(Regex("\\s+"), "").replace('"', '\'')
-    fun right(i: Int) = b.blanks[i].any { norm(it) == norm(values[i]) }
+private fun Fill(st: Step, check: () -> Unit) {
+    val k = ink; val b = st.b
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Ask(b.q)
-        val shown = remember(values.toList(), over, k) {
+        val shown = remember(st.text.toList(), k) {
             buildAnnotatedString {
                 val parts = b.src.split('\u0001')
                 val full = StringBuilder(); val spots = ArrayList<IntRange>()
-                parts.forEachIndexed { i, p -> full.append(p); if (i < b.blanks.size) { val a = full.length; full.append(values[i].ifEmpty { " ${i + 1} " }); spots.add(a until full.length) } }
+                parts.forEachIndexed { i, p -> full.append(p); if (i < b.blanks.size) { val a = full.length; full.append(st.text[i].ifEmpty { " ${i + 1} " }); spots.add(a until full.length) } }
                 append(codeInk(full.toString(), k))
                 spots.forEach { addStyle(SpanStyle(background = k.line, color = k.act, fontWeight = FontWeight.Bold), it.first, it.last + 1) }
             }
@@ -256,116 +294,83 @@ private fun Fill(b: Block, saved: String?, done: (String, Double) -> Unit) {
         b.blanks.indices.forEach { i ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Say("${i + 1}", Type.codeBold, k.act, Modifier.width(26.dp))
-                Entry(values[i], { if (!over) { values[i] = it; checked = false } }, Modifier.weight(1f), if (b.blanks[i].any { it.isEmpty() }) "may be empty" else "", Type.code)
-                if (checked) Say(if (right(i)) "\u2713" else "\u2717", Type.codeBold, if (right(i)) k.good else k.bad, Modifier.padding(start = 12.dp))
+                Entry(st.text[i], { st.type(i, it) }, Modifier.weight(1f), if (b.blanks[i].any { it.isEmpty() }) "what belongs here? (may be empty)" else "what belongs here?", Type.code, label = "Blank ${i + 1}", onDone = check)
+                if (st.marks[i] != 0) { val ok = st.marks[i] != 2; Say(if (ok) "\u2713" else "\u2717", Type.codeBold, if (st.marks[i] == 3) k.muted else if (ok) k.good else k.bad, Modifier.padding(start = 12.dp)) }
             }
         }
-        if (!over) Quiet("Check") {
-            checked = true; tries++
-            val ok = b.blanks.indices.count(::right)
-            if (ok == b.blanks.size || tries >= 3) { over = true; done(values.joinToString("\u0001"), ok.toDouble() / b.blanks.size * if (tries == 1) 1.0 else .6) }
-        }
-        if (over) { b.blanks.indices.filter { !right(it) }.forEach { Say("${it + 1}:  ${b.blanks[it].first().ifEmpty { "(nothing)" }}", Type.code, k.good) }; if (b.why.isNotEmpty()) RichLine(b.why, Type.voice) }
+        Note(st)
+        if (st.over) { b.blanks.indices.filter { !st.fits(it) }.forEach { Say("${it + 1}:  ${b.blanks[it].first().ifEmpty { "(nothing)" }}", Type.code, k.good) }; if (b.why.isNotEmpty()) RichLine(b.why, Type.voice) }
     }
 }
 
 @Composable
-private fun Parsons(b: Block, saved: String?, done: (String, Double) -> Unit) {
-    val k = ink; val all = remember { (b.lines + b.extra) }; val order = remember { all.indices.shuffled(Random(b.lines.hashCode())) }
-    val mine = remember { mutableStateListOf<Int>().apply { if (saved != null) addAll(b.lines.indices) } }
-    var tries by remember { mutableIntStateOf(0) }; var over by remember { mutableStateOf(saved != null) }; var wrongAt by remember { mutableIntStateOf(-1) }
-    @Composable fun line(i: Int, mark: Boolean, f: () -> Unit) = Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).background(if (mark) k.bad.copy(alpha = .25f) else k.raised).tap(all[i], enabled = !over, onClick = f).horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 11.dp)) {
-        BasicText(remember(i, k) { codeInk(all[i], k) }, style = Type.code.copy(color = k.text), softWrap = false)
+private fun Parsons(st: Step) {
+    val k = ink; val b = st.b; val order = remember(b) { st.lines.indices.shuffled(Random(b.lines.hashCode())) }
+    @Composable fun line(i: Int, mark: Boolean) = Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(if (mark) k.bad.copy(alpha = .25f) else k.raised).tap(enabled = !st.over) { st.tap(i) }.semantics { contentDescription = st.lines[i] }.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 12.dp)) {
+        BasicText(remember(i, k) { codeInk(st.lines[i], k) }, style = Type.code.copy(color = k.text), softWrap = false)
     }
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Ask(b.q); Spacer(Modifier.height(8.dp))
-        mine.forEachIndexed { n, i -> line(i, n == wrongAt) { mine.remove(i); wrongAt = -1 } }
-        if (!over) {
-            Say(if (mine.isEmpty()) "Tap the lines in the order they should run." else "Tap a line above to take it back.", Type.small, k.muted, Modifier.padding(vertical = 10.dp))
-            order.filter { it !in mine }.forEach { i -> Box(Modifier.border(1.dp, k.line)) { line(i, false) { mine.add(i); wrongAt = -1 } } }
-            Spacer(Modifier.height(10.dp))
-            Quiet("Check", enabled = mine.isNotEmpty()) {
-                tries++
-                val text = mine.map { all[it] }
-                val at = text.indices.firstOrNull { it >= b.lines.size || text[it] != b.lines[it] } ?: if (text.size < b.lines.size) text.size else -1
-                if (at < 0) { over = true; done("ok", if (tries == 1) 1.0 else if (tries == 2) .6 else .3) }
-                else if (tries >= 4) { over = true; mine.clear(); mine.addAll(b.lines.indices); done("shown", 0.0) }
-                else wrongAt = at
-            }
-            if (wrongAt >= 0) Say(if (wrongAt < mine.size) "Correct up to the marked line." else "Correct so far. Something is still missing.", Type.voice, modifier = Modifier.padding(top = 8.dp))
+        if (!st.over || st.shown) Say(if (st.shown) "This is the order." else if (st.picks.isEmpty()) "Tap the lines in the order they should run." else "Your program. Tap a line to take it back.", Type.small, k.muted, Modifier.padding(bottom = 6.dp))
+        st.picks.toList().forEachIndexed { n, i -> line(i, n == st.wrongAt) }
+        if (!st.over) {
+            Note(st)
+            val rest = order.filter { it !in st.picks }
+            if (st.picks.isNotEmpty() && rest.isNotEmpty()) Say("Lines you have not used. Some may not belong.", Type.small, k.muted, Modifier.padding(top = 14.dp, bottom = 6.dp))
+            rest.forEach { i -> Box(Modifier.border(1.dp, k.line)) { line(i, false) } }
         } else if (b.why.isNotEmpty()) RichLine(b.why, Type.voice, modifier = Modifier.padding(top = 10.dp))
     }
 }
 
 @Composable
-private fun Shapes(b: Block, s: Services, saved: String?, done: (String, Double) -> Unit) {
-    val k = ink; val rows = remember { s.content.shapeRows(b) }
-    val mine = remember { mutableStateListOf<String>().apply { addAll(if (saved != null) rows.map { it.dims.joinToString(", ") } else rows.map { "" }) } }
-    val state = remember { mutableStateListOf<Int>().apply { addAll(rows.map { if (saved != null) 1 else 0 }) } }   // 0 open, 1 right, 2 wrong once, 3 shown
-    fun check(i: Int) {
-        if (state[i] == 1 || state[i] == 3 || mine[i].isBlank()) return
-        val got = Regex("\\d+").findAll(mine[i]).map { it.value.toInt() }.toList()
-        state[i] = if (got == rows[i].dims) (if (state[i] == 2) 4 else 1) else if (state[i] == 2) 3 else 2
-        if (state[i] == 3) mine[i] = rows[i].dims.joinToString(", ")
-        if (state.all { it == 1 || it >= 3 }) done("ok", state.sumOf { (when (it) { 1 -> 1.0; 4 -> .5; else -> 0.0 }) } / rows.size)
-    }
+private fun Shapes(st: Step, check: () -> Unit) {
+    val k = ink; val b = st.b
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Ask(b.q)
         if (b.setup.isNotEmpty()) CodeView(b.setup)
-        rows.forEachIndexed { i, r ->
-            val closed = state[i] == 1 || state[i] >= 3
+        st.rows.forEachIndexed { i, r ->
+            val m = st.marks[i]; val closed = m == 1 || m >= 3
             Column(Modifier.fillMaxWidth().background(k.raised).padding(12.dp)) {
                 Box(Modifier.horizontalScroll(rememberScrollState())) { BasicText(remember(r, k) { codeInk(r.src, k) }, style = Type.code.copy(color = k.text), softWrap = false) }
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                    if (closed) { ShapeText(r.dims); Say(if (state[i] == 3) "  this is the shape" else "  \u2713", Type.small, if (state[i] == 3) k.muted else k.good) }
-                    else {
-                        Entry(mine[i], { mine[i] = it }, Modifier.weight(1f).border(1.dp, if (state[i] == 2) k.bad else k.line, Corner), "2, 3", Type.codeBold, number = false, onDone = { check(i) })
-                        Spacer(Modifier.width(10.dp)); Quiet("Check") { check(i) }
-                    }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                    if (closed) { ShapeText(r.dims); Say(if (m == 3) "  this is the shape" else "  \u2713", Type.small, if (m == 3) k.muted else k.good) }
+                    else { Entry(st.text[i], { st.type(i, it) }, Modifier.weight(1f), "its shape, like 2, 3", Type.codeBold, label = "Shape ${i + 1}", onDone = check); if (m == 2) Say("\u2717", Type.codeBold, k.bad, Modifier.padding(start = 12.dp)) }
                 }
-                if (state[i] == 2) Say("Not yet. Which axis was summed, moved or merged?", Type.small, k.muted, Modifier.padding(top = 6.dp))
             }
         }
-        if (state.all { it == 1 || it >= 3 } && b.why.isNotEmpty()) RichLine(b.why, Type.voice)
+        Note(st)
+        if (st.over && b.why.isNotEmpty()) RichLine(b.why, Type.voice)
     }
 }
 
 @Composable
-private fun Bug(b: Block, saved: String?, done: (String, Double) -> Unit) {
-    val k = ink; var tried by remember { mutableStateOf(if (saved != null) listOf(b.line) else emptyList<Int>()) }; val found = b.line in tried
+private fun Bug(st: Step, tap: (Int) -> Unit) {
+    val k = ink; val b = st.b
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Ask(b.q)
         Column(Modifier.fillMaxWidth().background(k.raised).padding(vertical = 6.dp)) {
             b.src.lines().forEachIndexed { i, l ->
-                val hit = i in tried
-                Row(Modifier.fillMaxWidth().heightIn(min = if (l.isBlank()) 12.dp else 34.dp).background(if (hit) (if (i == b.line) k.good else k.bad).copy(alpha = .2f) else androidx.compose.ui.graphics.Color.Transparent)
-                    .tap("Line ${i + 1}", enabled = !found && l.isNotBlank() && !hit) { tried = tried + i; if (i == b.line) done("ok", when (tried.size) { 1 -> 1.0; 2 -> .5; else -> .1 }) }, verticalAlignment = Alignment.CenterVertically) {
+                val hit = i in st.picks
+                Row(Modifier.fillMaxWidth().heightIn(min = if (l.isBlank()) 12.dp else 44.dp).background(if (hit) (if (i == b.line) k.good else k.bad).copy(alpha = .2f) else androidx.compose.ui.graphics.Color.Transparent)
+                    .then(if (l.isBlank()) Modifier else Modifier.tap(enabled = !st.over && !hit) { tap(i) }.semantics { contentDescription = "Line ${i + 1}: ${l.trim()}" }), verticalAlignment = Alignment.CenterVertically) {
                     Say("${i + 1}", Type.codeSmall, k.muted, Modifier.width(34.dp).padding(start = 12.dp))
                     Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) { BasicText(remember(l, k) { codeInk(l, k) }, style = Type.code.copy(color = k.text), softWrap = false) }
+                    if (hit) Say(if (i == b.line) "\u2713" else "\u2717", Type.codeBold, if (i == b.line) k.good else k.bad, Modifier.padding(horizontal = 10.dp))
                 }
             }
         }
-        if (tried.isNotEmpty() && !found) Say("That line does its job. Look again.", Type.voice)
-        if (found) { Say("It should be", Type.small, k.muted); CodeView(b.fix); RichLine(b.why, Type.voice) }
+        if (st.over) { Say("It should be", Type.small, k.muted); CodeView(b.fix); RichLine(b.why, Type.voice) }
     }
 }
 
 @Composable
-private fun Reflect(b: Block, saved: String?, done: (String, Double?) -> Unit) {
-    val k = ink; var t by remember { mutableStateOf(saved?.substringAfter('|') ?: "") }; var open by remember { mutableStateOf(saved != null) }; var graded by remember { mutableStateOf(saved?.substringBefore('|') ?: "") }
+private fun Reflect(st: Step) {
+    val k = ink
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Ask(b.q)
-        Entry(t, { if (!open) t = it }, Modifier.fillMaxWidth().heightIn(min = 96.dp), "Say it in your own words. One or two sentences are enough.", Type.body, single = false)
-        if (!open) Quiet("Compare", enabled = t.trim().length >= 12) { open = true }
-        else {
-            Column(Modifier.border(1.dp, k.line, Corner).padding(14.dp)) { Say("One good answer", Type.small, k.muted); Prose(b.model, Modifier.padding(top = 6.dp), Type.voice) }
-            if (graded.isEmpty()) {
-                Say("Be strict with yourself. Did you name the reason, not only the fact?", Type.small, k.muted)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Yes" to 1.0, "Partly" to .55, "I missed it" to .1).forEach { (n, v) -> Quiet(n) { graded = n; done("$n|$t", v) } }
-                }
-            } else Say("You said: $graded", Type.small, k.muted)
-        }
+        Ask(st.b.q)
+        Entry(st.text[0], { st.type(0, it) }, Modifier.fillMaxWidth().heightIn(min = 96.dp), "Say it in your own words. One sentence is enough.", Type.body, single = false, label = "Your answer")
+        if (st.open) Column(Modifier.fillMaxWidth().border(1.dp, k.line, Corner).padding(14.dp)) { Say("One good answer", Type.small, k.muted); Prose(st.b.model, Modifier.padding(top = 6.dp), Type.voice) }
+        if (st.grade.isNotEmpty()) Say("You said: ${st.grade}", Type.small, k.muted)
     }
 }
 

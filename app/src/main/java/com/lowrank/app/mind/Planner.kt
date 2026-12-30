@@ -9,7 +9,7 @@ import com.lowrank.app.mind.Learner.Facet
 /** Turns the learner model into the next few minutes, with a reason for every choice. */
 class Planner(private val content: Content, private val mind: Learner) {
 
-    enum class Kind(val label: String) { Recall("Recall"), Learn("Learn"), Build("Build"), Paper("Paper") }
+    enum class Kind(val label: String) { Recall("Recall"), Learn("Learn"), Build("Build"), Paper("Paper"), Check("Quick check"); val asks get() = this == Recall || this == Check }
     data class Item(val kind: Kind, val id: String, val title: String, val minutes: Int, val why: String, val node: String)
     data class Plan(val headline: String, val items: List<Item>) { val minutes get() = items.sumOf { it.minutes } }
 
@@ -29,6 +29,7 @@ class Planner(private val content: Content, private val mind: Learner) {
         )
         private val STAGES = listOf("predict", "complete", "component", "scratch", "torch", "debug", "optimize", "combine", "blind")
         const val CARD_SECONDS = 25
+        const val CHECKS = 5
     }
 
     fun goal(): Goal = GOALS.firstOrNull { it.id == mind.store.get("goal", "all") } ?: GOALS[0]
@@ -77,12 +78,13 @@ class Planner(private val content: Content, private val mind: Learner) {
     fun plan(budget: Int): Plan {
         val items = ArrayList<Item>()
         var left = budget
-        val due = mind.due().size
+        val (checks, recall) = mind.due().partition(mind::unchecked)
+        val due = recall.size
         if (due > 0) {
             val n = minOf(due, maxOf(4, budget * 60 / 4 / CARD_SECONDS))
             val m = maxOf(1, Math.round(n * CARD_SECONDS / 60f))
             items += Item(Kind.Recall, "$n", if (n == 1) "1 question" else "$n questions", m,
-                if (due > n) "The $n most urgent of $due. Each is close to being forgotten, which is when recall helps most." else "These are close to being forgotten, which is when recall helps most.", mind.due().first().node)
+                if (due > n) "The $n most urgent of $due. Each is close to being forgotten, which is when recall helps most." else "These are close to being forgotten, which is when recall helps most.", recall.first().node)
             left -= m
         }
         val gap = mind.gaps().firstOrNull()
@@ -107,7 +109,7 @@ class Planner(private val content: Content, private val mind: Learner) {
                 "You can ${gap.strong.says}. Now ${gap.weak.says}.", gapProblem.node)
             left -= gapProblem.minutes
         }
-        if (fresh != null && (left >= fresh.minutes * 2 / 3 || items.none { it.kind != Kind.Recall })) { items += fresh; left -= fresh.minutes }
+        if (fresh != null && (left >= fresh.minutes * 2 / 3 || items.none { !it.kind.asks })) { items += fresh; left -= fresh.minutes }
         val tag = mind.residuals().firstOrNull()?.takeIf { it.count >= 3 }?.tag
         while (left >= 5) {
             val used = items.map { it.id }.toSet()
@@ -117,11 +119,14 @@ class Planner(private val content: Content, private val mind: Learner) {
                 if (tag != null && tag in p.tags) "Your recent mistakes are mostly ${Learner.TAGS[tag]}. This one trains exactly that." else "A different idea on purpose: switching makes you choose the method yourself.", p.node)
             left -= p.minutes
         }
+        // What the learner claims to know is checked after the work, never before it: a first day must not begin with an exam.
+        if (checks.isNotEmpty()) { val n = minOf(checks.size, CHECKS); items += Item(Kind.Check, "$n", if (n == 1) "1 question" else "$n questions", maxOf(1, Math.round(n * CARD_SECONDS / 60f)),
+            "About things you said you know. If you miss one, its lesson comes back into the plan.", checks.first().node) }
         return Plan(headline(items, gap, gapProblem), items)
     }
 
     private fun headline(items: List<Item>, gap: Learner.Gap?, gapProblem: ProblemMeta?): String {
-        val main = items.firstOrNull { it.kind != Kind.Recall }
+        val main = items.firstOrNull { !it.kind.asks }
         val title = gap?.let { content.nodes[it.node]?.title }
         return when {
             gapProblem != null && title != null && items.any { it.id == gapProblem.id } && gap.weak == Facet.Build -> "$title: you can explain it. Time to build it."
