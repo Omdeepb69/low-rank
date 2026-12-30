@@ -2,6 +2,8 @@ package com.lowrank.app
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.text.contextmenu.data.*
+import androidx.compose.foundation.text.contextmenu.provider.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.lowrank.app.data.*
@@ -11,6 +13,7 @@ import com.lowrank.app.mind.Learner.Facet
 import com.lowrank.app.ui.Root
 import com.lowrank.app.ui.Route
 import com.lowrank.app.ui.labs.LABS
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -23,9 +26,18 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.File
 
+/** The magnifying glass above a finger that selects text needs a real display. */
+@org.robolectric.annotation.Implements(android.widget.Magnifier::class)
+class NoMagnifier {
+    @org.robolectric.annotation.Implementation fun show(x: Float, y: Float) {}
+    @org.robolectric.annotation.Implementation fun show(x: Float, y: Float, a: Float, b: Float) {}
+    @org.robolectric.annotation.Implementation fun update() {}
+    @org.robolectric.annotation.Implementation fun dismiss() {}
+}
+
 /** A learner's path through the real interface, with the real Python engine and PyTorch behind it. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi", shadows = [NoMagnifier::class])
 class FlowTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private lateinit var s: Services; private var now = 1_800_000_000_000L
@@ -136,6 +148,40 @@ class FlowTest {
         val b = content.session("first-function").blocks; val i = b.indexOfFirst { it.k == "fill" }; val done = org.json.JSONObject(); (0 until i).filter { b[it].k == "predict" }.forEach { done.put("$it", "0") }
         store.set("welcomed", "1"); Learner(content, store) { now }.saveProgress(Store.Progress("first-function", i, 0, now, done.toString())); open(Route.Session("first-function"))
         rule.onNodeWithContentDescription("Blank 1").performScrollTo().performClick(); rule.onNodeWithContentDescription("Blank 1").performImeAction(); rule.waitForIdle(); rule.onNodeWithContentDescription("Blank 2").assertIsFocused()
+    }
+
+    /** Stands in for the floating menu with "Copy" and "Select all". The entries are the app's own. */
+    private class Menu : TextContextMenuProvider {
+        private var open: TextContextMenuDataProvider? = null; private var end = CompletableDeferred<Unit>()
+        val shown get() = open != null
+        override suspend fun showTextContextMenu(dataProvider: TextContextMenuDataProvider) { end = CompletableDeferred(); open = dataProvider; try { end.await() } finally { open = null } }
+        fun press(key: Any) = with(open!!.data().components.filterIsInstance<TextContextMenuItem>().first { it.key === key }) { onClick(object : TextContextMenuSession { override fun close() { end.complete(Unit) } }) }
+    }
+    private fun openWithMenu(r: Route): Menu { val m = Menu(); store.set("welcomed", "1"); s = Services(content, store, HostLab()) { now }; rule.setContent { androidx.compose.runtime.CompositionLocalProvider(LocalTextContextMenuToolbarProvider provides m) { Root(s) } }; rule.runOnIdle { s.nav.go(r) }; rule.waitForIdle(); return m }
+    private fun SemanticsNodeInteraction.hold() { performTouchInput { longClick(center) }; rule.waitForIdle() }
+    private fun clip() = RuntimeEnvironment.getApplication().getSystemService(android.content.ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString() ?: ""
+
+    @Test fun textCanBeSelectedAndCopiedWithItsFormulas() {
+        // A step with a formula inside a sentence.
+        val (id, i) = content.core.sessions.firstNotNullOf { m -> content.session(m.id).blocks.indexOfFirst { it.k == "text" && it.md.length in 80..700 && Regex("[^$]\\$[^$\n]*\\\\[a-z][^$\n]*\\$[^$]").containsMatchIn(it.md) && "$$" !in it.md && "```" !in it.md && "\\ax" !in it.md }.takeIf { it > 0 }?.let { m.id to it } }
+        val md = content.session(id).blocks[i].md; val tex = Regex("\\$[^$\n]*\\\\[a-z][^$\n]*\\$").find(md)!!.value
+        val m = openWithMenu(Route.Tab.Now); rule.runOnIdle { s.mind.saveProgress(Store.Progress(id, i, 0, now, "")); s.nav.go(Route.Session(id)) }; rule.waitForIdle(); rule.onNode(hasScrollToIndexAction()).performScrollToIndex(i + 1)
+        val word = Regex("[A-Za-z]{4,}").find(md.substringBefore('$'))!!.value
+        rule.onAllNodesWithText(word, substring = true).onFirst().hold(); assertTrue("the menu opens", m.shown); shot("select")
+        rule.runOnIdle { m.press(TextContextMenuKeys.SelectAllKey) }; rule.waitForIdle(); shot("select-all"); rule.runOnIdle { m.press(TextContextMenuKeys.CopyKey) }; rule.waitForIdle()
+        println("copied: " + clip().take(300)); assertTrue("$tex in ${clip()}", tex in clip()); assertTrue(word in clip()); assertTrue(clip().none { it.code in 0xE000..0xF8FF }); assertFalse("the menu closes", m.shown)
+    }
+
+    @Test fun holdingAnOpenAnswerOrAButtonSelectsNothing() {
+        val id = "soft-lookup"; val b = content.session(id).blocks[0]; assertEquals("predict", b.k); val m = openWithMenu(Route.Session(id)); val right = b.opts.first { it.ok }
+        fun choice() = rule.onAllNodes(hasContentDescription(right.t.replace("**", "").replace("`", ""))).onFirst().performScrollTo()
+        rule.onNodeWithText("Matrix").hold(); assertFalse("a tab is for tapping", m.shown); assertEquals(Route.Tab.Matrix, s.nav.top); rule.runOnIdle { s.nav.go(Route.Session(id)) }; rule.waitForIdle()
+        // A finger that rests too long on an answer still answers.
+        choice().hold(); assertFalse("an open answer is for tapping", m.shown); see("Continue"); choice().performTouchInput { longClick(androidx.compose.ui.geometry.Offset(60f, 50f)) }; rule.waitForIdle(); assertTrue("an answered one is text", m.shown); press("Continue"); assertEquals(1, s.mind.progress[id]!!.step)
+    }
+
+    @Test fun codeIsCopiedWithOneTap() {
+        val t = content.template(content.core.templates[0].id); open(Route.Template(t.id)); rule.onAllNodesWithContentDescription("Copy code").onFirst().performScrollTo().performClick(); rule.waitForIdle(); assertEquals(t.code, clip())
     }
 
     @Test fun halfAnAnswerSurvivesLeaving() {

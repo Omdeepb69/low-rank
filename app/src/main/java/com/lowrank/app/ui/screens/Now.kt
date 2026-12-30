@@ -44,7 +44,7 @@ fun NowScreen() {
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = if (LocalWide.current) Alignment.Start else Alignment.CenterHorizontally) {
             Column(Modifier.page(760.dp).padding(top = 28.dp, bottom = 28.dp)) {
-                Say(plan.headline, Type.poster)
+                Copyable { Say(plan.headline, Type.poster) }
                 Spacer(Modifier.height(20.dp))
                 Pick(listOf(10, 25, 50, 90), budget, { "$it min" }) { budget = it; s.store.set("budget", "$it") }
                 Spacer(Modifier.height(24.dp))
@@ -53,8 +53,8 @@ fun NowScreen() {
                 Spacer(Modifier.height(30.dp))
                 Residuals(s)
                 Spacer(Modifier.height(26.dp)); Rule(); Spacer(Modifier.height(14.dp))
-                Say("${s.planner.goal().name}: ${left.of - left.nodes} of ${left.of} nodes known", Type.smallBold)
-                Say(if (left.minutes > 0) "About ${"%.0f".format(Math.ceil(left.minutes / 60.0))} hours of sessions and their problems remain on the shortest route." else "The route is complete.", Type.small, ink.muted, Modifier.padding(top = 3.dp))
+                Copyable { Column { Say("${s.planner.goal().name}: ${left.of - left.nodes} of ${left.of} nodes known", Type.smallBold)
+                Say(if (left.minutes > 0) "About ${"%.0f".format(Math.ceil(left.minutes / 60.0))} hours of sessions and their problems remain on the shortest route." else "The route is complete.", Type.small, ink.muted, Modifier.padding(top = 3.dp)) } }
             }
         }
         if (plan.items.isNotEmpty()) Column(Modifier.page(760.dp).padding(vertical = 12.dp)) {

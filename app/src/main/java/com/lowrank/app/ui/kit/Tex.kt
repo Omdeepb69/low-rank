@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -20,8 +23,13 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ru.noties.jlatexmath.JLatexMathDrawable
 
@@ -66,11 +74,19 @@ fun TexImage(box: TexBox, modifier: Modifier = Modifier, scale: Float = 1f, labe
 }
 
 @Composable
-fun Tex(tex: String, modifier: Modifier = Modifier, size: TextUnit = 17.sp, color: Color = ink.text) {
+fun Tex(tex: String, modifier: Modifier = Modifier, size: TextUnit = 17.sp, color: Color = ink.text, copy: Boolean = false) {
     val k = ink
     val px = with(LocalDensity.current) { size.toPx() }
     val box = remember(tex, px, color, k) { Tex.get(tex, px, color, k) }
-    if (box == null) Say(tex, Type.code, color, modifier) else TexImage(box, modifier, label = tex)
+    if (box == null) Say(tex, Type.code, color, modifier) else if (copy) TexText(box, tex, 1f, modifier) else TexImage(box, modifier, label = tex)
+}
+
+/** A formula as a line of text of its own, so that a selection can include it. */
+@Composable
+private fun TexText(box: TexBox, tex: String, scale: Float, modifier: Modifier = Modifier) {
+    val style = TextStyle(fontSize = 2.sp); val em = with(LocalDensity.current) { style.fontSize.toPx() }   // so small that the line is as high as the formula
+    val slot = InlineTextContent(Placeholder((box.width * scale / em).em, (box.height * scale / em).em, PlaceholderVerticalAlign.AboveBaseline)) { TexImage(box, scale = scale, label = tex) }
+    BasicText(remember(tex) { buildAnnotatedString { appendInlineContent("tex", Formulas.sign(tex, display = true)) } }, modifier.semantics { contentDescription = tex }, style, softWrap = false, inlineContent = mapOf("tex" to slot))
 }
 
 /** A display formula: shrinks a little to fit, then scrolls instead of becoming unreadable. */
@@ -83,7 +99,7 @@ fun TexBlock(tex: String, modifier: Modifier = Modifier) {
         if (box == null) { Say(tex, Type.code, k.text); return@BoxWithConstraints }
         val room = with(LocalDensity.current) { maxWidth.toPx() }
         val fit = (room / box.width).coerceIn(.72f, 1f)
-        if (box.width * fit <= room + 1) TexImage(box, Modifier.align(Alignment.CenterStart), fit, tex)
-        else Box(Modifier.horizontalScroll(rememberScrollState())) { TexImage(box, scale = fit, label = tex) }
+        if (box.width * fit <= room + 1) TexText(box, tex, fit, Modifier.align(Alignment.CenterStart))
+        else Box(Modifier.horizontalScroll(rememberScrollState())) { TexText(box, tex, fit) }
     }
 }

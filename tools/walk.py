@@ -333,6 +333,58 @@ def probe():
     type_in(find(lambda n: n.field), "2", "Check")
 
 
+def copying():
+    """Holds a finger on a sentence, copies, and pastes into the Bench. Then the copy button of a program."""
+    t = CORE["templates"][0]
+    t = json.load(open("%s/template/%s.json" % (CONTENT, t["id"])))
+
+    def pasted():
+        """What the Bench editor gained."""
+        tap("Bench", wait=1.6, scroll=0)
+        e = find(lambda n: n.field, scroll=0)
+        before = e.text
+        sh("input tap %d %d" % e.mid)
+        time.sleep(1.4)
+        sh("input keyevent 279")                      # paste
+        time.sleep(1)
+        after = [n for n in screen() if n.field][0].text
+        shot("pasted")
+        a = 0
+        while a < min(len(before), len(after)) and before[a] == after[a]:
+            a += 1
+        z = 0
+        while z < min(len(before), len(after)) - a and before[-1 - z] == after[-1 - z]:
+            z += 1
+        if keyboard() < H:
+            sh("input keyevent BACK")
+            time.sleep(.8)
+        return after[a:len(after) - z]
+
+    def open_template():
+        tap("Shelf", scroll=0, wait=1.4)
+        tap(t["title"], wait=1.4)
+
+    open_template()
+    n = find(plain(t["what"]))
+    x, y = n.x1 + (n.x2 - n.x1) // 4, n.y1 + (n.y2 - n.y1) // 4
+    sh("input swipe %d %d %d %d 1100" % (x, y, x, y))
+    time.sleep(1.2)
+    shot("selected")
+    sh("input keyevent 278")                          # copy
+    time.sleep(.6)
+    got = pasted().strip()
+    say("copied from the text: %r" % got)
+    if len(got) < 2 or got not in plain(t["what"]):
+        raise Missing("text could not be selected and copied: %r" % got)
+    open_template()
+    tap("Copy code", wait=.5)
+    shot("copy-button")
+    got = pasted()
+    say("copied with the button: %d of %d characters" % (len(got), len(t["code"])))
+    if len(got) < len(t["code"]) * .9:                # what stands at both ends of the editor may hide a few
+        raise Missing("the program was not copied: %r" % got[:200])
+
+
 def crashed():
     return "Process: " + APP in adb("logcat", "-d", "-b", "crash")
 
@@ -357,6 +409,8 @@ def main():
             fresh("I have never programmed")
             tap(lambda n: n.text.startswith("Start,"), wait=2)
             lesson("first-function")
+            tap("Done", wait=1.5, scroll=0)
+            copying()
     except Exception as e:
         ok = False
         shot("FAILED")

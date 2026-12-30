@@ -44,15 +44,16 @@ fun codeInk(src: String, ink: Ink, inlineCode: Boolean = false): AnnotatedString
 }
 
 @Composable
-fun CodeView(src: String, modifier: Modifier = Modifier, numbers: Boolean = false, mark: Int = -1, markColor: Color = ink.bad) {
+fun CodeView(src: String, modifier: Modifier = Modifier, label: String = "Copy code", numbers: Boolean = false, mark: Int = -1, markColor: Color = ink.bad) {
     val k = ink
     val text = remember(src, k) { codeInk(src, k) }
-    Row(modifier.fillMaxWidth().background(k.raised).padding(vertical = 12.dp)) {
-        if (numbers) BasicText(
+    Row(modifier.fillMaxWidth().background(k.raised)) {
+        if (numbers) Plain { BasicText(
             buildAnnotatedString { src.lines().indices.forEach { if (it > 0) append("\n"); if (it == mark) withStyle(SpanStyle(color = markColor, fontWeight = FontWeight.Bold)) { append("${it + 1}") } else append("${it + 1}") } },
-            Modifier.width(34.dp).padding(end = 8.dp), Type.code.copy(color = k.muted, textAlign = androidx.compose.ui.text.style.TextAlign.End))
-        Box(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(start = if (numbers) 4.dp else 14.dp, end = 14.dp)) {
+            Modifier.padding(vertical = 12.dp).width(34.dp).padding(end = 8.dp), Type.code.copy(color = k.muted, textAlign = androidx.compose.ui.text.style.TextAlign.End)) }
+        Box(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(start = if (numbers) 4.dp else 14.dp, top = 12.dp, end = 8.dp, bottom = 12.dp)) {
             BasicText(text, style = Type.code.copy(color = k.text), softWrap = false)
         }
+        CopyMark(src, label)
     }
 }

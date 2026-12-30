@@ -172,7 +172,7 @@ fun ProblemScreen(id: String) {
 @Composable
 private fun Task(s: Services, p: Problem, a: Attempt) {
     val k = ink
-    Column(Modifier.page().padding(top = 10.dp, bottom = 30.dp)) {
+    Copyable { Column(Modifier.page().padding(top = 10.dp, bottom = 30.dp)) {
         Say(p.title, Type.title)
         Say("${STAGE_NAMES[p.stage]}, about ${p.minutes} min. Holds ${p.concept} ${if (p.concept == 1) "idea" else "ideas"} at once, code size ${p.code} of 5.", Type.small, k.muted, Modifier.padding(top = 6.dp, bottom = 16.dp))
         Prose(p.brief)
@@ -180,14 +180,14 @@ private fun Task(s: Services, p: Problem, a: Attempt) {
         val lacking = s.mind.missing(p.node).ifEmpty { if (s.mind.touched(p.node)) emptyList() else listOf(p.node) }
         if (lacking.isNotEmpty()) Section("It assumes") { lacking.forEach { NodeLine(s, it) } }
         Section("Hints") {
-            repeat(a.hints) { i -> Row(Modifier.padding(vertical = 6.dp)) { Say("${i + 1}", Type.codeBold, k.act, Modifier.width(24.dp)); RichLine(p.hints[i], Type.voice) } }
+            repeat(a.hints) { i -> Row(Modifier.padding(vertical = 6.dp)) { Plain { Say("${i + 1}", Type.codeBold, k.act, Modifier.width(24.dp)) }; RichLine(p.hints[i], Type.voice) } }
             if (a.hints < p.hints.size) Quiet(if (a.hints == 0) "Give me a hint" else "One more hint", Modifier.padding(top = 6.dp)) { a.hint() }
             if (a.hints == 0) Say("Struggling for a few minutes first makes the hint worth more.", Type.small, k.muted, Modifier.padding(top = 8.dp))
         }
         if (!a.solved && !a.revealed && (a.hints == p.hints.size || a.attempts >= 3)) { Spacer(Modifier.height(14.dp)); Link("Show the solution", color = k.muted) { a.reveal() } }
         if (a.revealed && !a.solved) { Section("Solution") { CodeView(p.solution); Say("Read it, close it, and write it again from memory. Reading alone fades within days.", Type.voice, modifier = Modifier.padding(top = 10.dp)) } }
         if (a.solved) After(s, p)
-    }
+    } }
 }
 
 @Composable
@@ -203,7 +203,7 @@ private fun After(s: Services, p: Problem) {
 @Composable
 private fun Result(s: Services, p: Problem, a: Attempt) {
     val k = ink
-    Column(Modifier.page().padding(top = 14.dp, bottom = 30.dp)) {
+    Copyable { Column(Modifier.page().padding(top = 14.dp, bottom = 30.dp)) {
         when {
             a.job != null && a.out.empty -> { Say(if (s.lab.state is com.lowrank.app.lab.Lab.State.Busy) "Running your code" else "Starting PyTorch", Type.title); Say("The first run after opening the app loads the whole library.", Type.small, k.muted, Modifier.padding(top = 6.dp)) }
             a.out.empty -> Say("Run the tests to see what your code does.", Type.body, k.muted)
@@ -216,5 +216,5 @@ private fun Result(s: Services, p: Problem, a: Attempt) {
             else Act("Back", Modifier.fillMaxWidth()) { s.nav.back() }
             After(s, p)
         }
-    }
+    } }
 }

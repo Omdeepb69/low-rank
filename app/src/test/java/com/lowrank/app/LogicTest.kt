@@ -139,3 +139,15 @@ class LiveLabTest {
         val one = (0L..4L).map { middle(1, it) }; val three = (0L..4L).map { middle(3, it) }; println("middle hump, 1 D step $one, 3 D steps $three"); assertTrue("$one $three", three.count { it < .117f } > one.count { it < .117f })
     }
 }
+
+class CopyTest {
+    private val f = com.lowrank.app.ui.kit.Formulas
+
+    @Test fun aFormulaIsOneCharacterUntilItIsCopied() {
+        val a = f.sign("\\frac{a}{b}"); val b = f.sign("3 - 1"); assertEquals(1, a.length); assertNotEquals(a, b); assertEquals(a, f.sign("\\frac{a}{b}"))
+        assertEquals("so \$\\frac{a}{b}\$ and 3 - 1.", f.restore("so $a and $b.")); assertEquals("plain", f.restore("plain"))
+        assertEquals("(B, T)", f.paste("(\\ax{B}, \\ax{T})")); assertEquals("\$\$x^2\$\$", f.paste("x^2", true))
+        // More formulas than there are characters to stand for them: the rest are plain TeX in the text.
+        (0..7000).map { f.sign("y_{$it}") }.forEachIndexed { i, x -> assertEquals("\$y_{$i}\$", f.restore(x)) }
+    }
+}

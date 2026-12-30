@@ -13,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -77,11 +79,11 @@ fun inline(s: String, style: TextStyle, color: Color, ink: Ink, d: Density, slot
                     val box = Tex.get(tex, px, color, ink)
                     if (box == null) append(tex) else {
                         val id = "m${slots.size}"
-                        val sp = with(d) { 1f / (density * fontScale) }
-                        slots[id] = InlineTextContent(Placeholder((box.width * sp / style.fontSize.value).em, ((box.height - box.depth) * sp / style.fontSize.value).em, PlaceholderVerticalAlign.AboveBaseline)) {
+                        val em = with(d) { style.fontSize.toPx() }
+                        slots[id] = InlineTextContent(Placeholder((box.width / em).em, ((box.height - box.depth) / em).em, PlaceholderVerticalAlign.AboveBaseline)) {
                             TexImage(box, Modifier, label = tex)
                         }
-                        appendInlineContent(id, tex)
+                        appendInlineContent(id, Formulas.sign(tex))
                     }
                 }
                 code.isNotEmpty() -> withStyle(SpanStyle(fontFamily = Mono, fontSize = .92.em, background = ink.raised)) { append(codeInk(code, ink, inlineCode = true)) }
@@ -99,7 +101,9 @@ fun inline(s: String, style: TextStyle, color: Color, ink: Ink, d: Density, slot
 fun RichLine(s: String, style: TextStyle = Type.body, color: Color = ink.text, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) {
     val k = ink; val d = LocalDensity.current
     val (text, slots) = remember(s, style, color, k, d) { val m = LinkedHashMap<String, InlineTextContent>(); inline(s, style, color, k, d, m) to m }
-    BasicText(text, modifier, style.copy(color = color), inlineContent = slots, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    // A screen reader gets the TeX, not the character that stands for the formula.
+    val m = if (slots.isEmpty()) modifier else modifier.semantics { contentDescription = Formulas.restore(text) }
+    BasicText(text, m, style.copy(color = color), inlineContent = slots, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
@@ -111,7 +115,7 @@ fun Prose(md: String, modifier: Modifier = Modifier, style: TextStyle = Type.bod
                 is Para.Math -> TexBlock(p.tex)
                 is Para.Code -> CodeView(p.src)
                 is Para.Text -> if (!p.bullet) RichLine(p.s, style, color) else Row {
-                    Say("\u2022", style, ink.muted, Modifier.width(18.dp).offset(x = 2.dp))
+                    Plain { Say("\u2022", style, ink.muted, Modifier.width(18.dp).offset(x = 2.dp)) }
                     RichLine(p.s, style, color)
                 }
             }

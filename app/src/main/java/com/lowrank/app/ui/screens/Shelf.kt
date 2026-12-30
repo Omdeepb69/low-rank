@@ -81,27 +81,24 @@ private fun HitLine(h: Content.Hit, f: () -> Unit) = Column(Modifier.page().tap(
 
 @Composable
 fun TemplateScreen(id: String) {
-    val s = LocalServices.current; val k = ink; val t = remember(id) { s.content.template(id) }; val ctx = LocalContext.current
+    val s = LocalServices.current; val k = ink; val t = remember(id) { s.content.template(id) }
     Column(Modifier.fillMaxSize()) {
         PageTop(t.group)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = if (com.lowrank.app.ui.LocalWide.current) Alignment.Start else Alignment.CenterHorizontally) {
-            Column(Modifier.page(820.dp).padding(top = 6.dp, bottom = 40.dp)) {
+            Copyable { Column(Modifier.page(820.dp).padding(top = 6.dp, bottom = 40.dp)) {
                 Say(t.title, Type.poster.copy(fontSize = Type.poster.fontSize * .84, lineHeight = Type.poster.lineHeight * .86))
                 Prose(t.what, Modifier.padding(top = 12.dp))
                 if (!t.runs) Say("Needs ${t.needs}. It does not run on this phone.", Type.small, k.act, Modifier.padding(top = 8.dp))
                 Spacer(Modifier.height(18.dp)); CodeView(t.code)
-                Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Quiet("Copy") { (ctx.getSystemService(android.content.ClipboardManager::class.java)).setPrimaryClip(android.content.ClipData.newPlainText(t.title, t.code)) }
-                    if (t.runs) Quiet("Open in Bench", color = k.act) { s.bench.open(t.title, t.code + "\n\n" + t.use + "\n"); s.nav.go(Route.Tab.Bench) }
-                }
-                if (t.use.isNotBlank()) Section("In use") { CodeView(t.use); if (t.out.isNotBlank()) { Say("prints", Type.small, k.muted, Modifier.padding(vertical = 6.dp)); CodeView(t.out.trimEnd()) } }
+                if (t.runs) Quiet("Open in Bench", Modifier.padding(top = 10.dp), k.act) { s.bench.open(t.title, t.code + "\n\n" + t.use + "\n"); s.nav.go(Route.Tab.Bench) }
+                if (t.use.isNotBlank()) Section("In use") { CodeView(t.use); if (t.out.isNotBlank()) { Say("prints", Type.small, k.muted, Modifier.padding(vertical = 6.dp)); CodeView(t.out.trimEnd(), label = "Copy output") } }
                 listOf("Why it exists" to t.why, "How it works" to t.how, "When to use it" to t.`when`).forEach { (h, x) -> Section(h) { Prose(x) } }
                 if (t.params.isNotEmpty()) Section("Parameters that matter") { Prose(t.params.joinToString("\n") { "- $it" }) }
                 Section("Mistakes") { t.mistakes.forEach { m -> val tag = Regex("^\\[(\\w+)]\\s*").find(m); Column(Modifier.padding(vertical = 5.dp)) { tag?.let { Say(Learner.TAGS[it.groupValues[1]] ?: it.groupValues[1], Type.codeSmall, k.bad) }; RichLine(m.removePrefix(tag?.value ?: "")) } } }
                 Section("Performance") { Prose(t.performance) }
                 Section("Alternatives") { Prose(t.alternatives) }
                 Section("Where it belongs") { NodeLine(s, t.node) }
-            }
+            } }
         }
     }
 }
@@ -112,7 +109,7 @@ fun LabScreen(id: String) {
     Column(Modifier.fillMaxSize()) {
         PageTop(lab.group)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = if (com.lowrank.app.ui.LocalWide.current) Alignment.Start else Alignment.CenterHorizontally) {
-            Column(Modifier.page(820.dp).navigationBarsPadding().padding(bottom = 40.dp)) { Say(lab.title, Type.title); Say(lab.about, Type.body, ink.muted, Modifier.padding(top = 6.dp, bottom = 18.dp)); lab.view() }
+            Copyable { Column(Modifier.page(820.dp).navigationBarsPadding().padding(bottom = 40.dp)) { Say(lab.title, Type.title); Say(lab.about, Type.body, ink.muted, Modifier.padding(top = 6.dp, bottom = 18.dp)); lab.view() } }
         }
     }
 }
@@ -124,7 +121,7 @@ fun ReportScreen() {
     Column(Modifier.fillMaxSize()) {
         PageTop("You")
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Column(Modifier.page().padding(bottom = 40.dp)) {
+            Copyable { Column(Modifier.page().padding(bottom = 40.dp)) {
                 val known = c.nodes.keys.filter { s.mind.skill(it) >= Learner.KNOWN }
                 Say("${known.size} of ${c.nodes.size} nodes known", Type.poster)
                 val solved = c.core.problems.count { s.mind.solved(it.id) }; val h = s.store.totalSeconds() / 3600.0
@@ -140,7 +137,7 @@ fun ReportScreen() {
                     }
                 }
                 val gaps = remember(v) { s.mind.gaps().take(6) }
-                if (gaps.isNotEmpty()) Section("Uneven") { gaps.forEach { g -> Column(Modifier.fillMaxWidth().tap { s.nav.go(Route.Node(g.node)) }.padding(vertical = 8.dp)) { Say(c.nodes[g.node]!!.title, Type.body); Say("You can ${g.strong.says}, but not yet ${g.weak.says}.", Type.small, k.muted) } } }
+                if (gaps.isNotEmpty()) Section("Uneven") { gaps.forEach { g -> Plain { Column(Modifier.fillMaxWidth().tap { s.nav.go(Route.Node(g.node)) }.padding(vertical = 8.dp)) { Say(c.nodes[g.node]!!.title, Type.body); Say("You can ${g.strong.says}, but not yet ${g.weak.says}.", Type.small, k.muted) } } } }
                 val res = remember(v) { s.mind.residuals() }
                 if (res.isNotEmpty()) Section("Mistakes by kind") { val top = res.maxOf { it.count }.toFloat(); Parts(res.map { Triple((Learner.TAGS[it.tag] ?: it.tag), it.count.toFloat(), k.bad) }, top) { "%.0f".format(it) } }
                 val fading = remember(v) { known.filter { s.mind.touched(it) && s.mind.skill(it) - s.mind.strength(it) > .12 }.sortedBy { s.mind.strength(it) }.take(6) }
@@ -151,7 +148,7 @@ fun ReportScreen() {
                     Row { Say("today", Type.codeSmall, k.muted, Modifier.weight(1f)); Say("in two weeks", Type.codeSmall, k.muted) }
                 }
                 Section("How to read this") { Say("Every number comes from answers you gave and code you ran. Strength is skill multiplied by the chance that you still remember it today. Reading a page never raises it.", Type.small, k.muted) }
-            }
+            } }
         }
     }
 }
@@ -166,7 +163,7 @@ fun SettingsScreen() {
     Column(Modifier.fillMaxSize().imePadding()) {
         PageTop("Settings")
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Column(Modifier.page().padding(bottom = 40.dp)) {
+            Copyable { Column(Modifier.page().padding(bottom = 40.dp)) {
                 Section("Goal") { GoalList(goal) { goal = it; s.store.set("goal", it); s.mind.reload() }; Say("The goal picks the shortest complete route: its nodes and everything they depend on. Nothing you learned is lost when you change it.", Type.small, k.muted, Modifier.padding(top = 8.dp)) }
                 Section("Appearance") { Pick(listOf("dark", "light", "system"), s.theme, { it.replaceFirstChar { c -> c.uppercase() } }) { s.theme = it; s.store.set("theme", it) } }
                 Section("Your own computer") {
@@ -182,18 +179,18 @@ fun SettingsScreen() {
                 }
                 if (note.isNotEmpty()) Say(note, Type.voice, k.act, Modifier.padding(top = 14.dp))
                 Section("About") { Say("Low Rank ${remember { runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }.getOrNull() ?: "" }}. Python 3.8 and PyTorch 1.8.1 run on this device, with small back-ports so current idioms work. Prose is set in Recursive (SIL Open Font License), mathematics by JLaTeXMath, colour by the batlow map of Fabio Crameri. The digits data set comes from the UCI repository, the text corpus from Shakespeare.", Type.small, k.muted) }
-            }
+            } }
         }
     }
 }
 
 @Composable
-fun GoalList(goal: String, onPick: (String) -> Unit) = Column { Planner.GOALS.forEach { g ->
+fun GoalList(goal: String, onPick: (String) -> Unit) = Plain { Column { Planner.GOALS.forEach { g ->
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).tap(g.name) { onPick(g.id) }, verticalAlignment = Alignment.CenterVertically) {
         val k = ink; val on = g.id == goal
         Canvas(Modifier.size(16.dp)) { drawRect(if (on) k.act else k.raised) }; Spacer(Modifier.width(14.dp))
         Column { Say(g.name, if (on) Type.head else Type.body); Say(g.about, Type.small, k.muted) }
-    } } }
+    } } } }
 
 /** Two questions, then work. What the learner claims to know is tested later, not taught again. */
 @Composable

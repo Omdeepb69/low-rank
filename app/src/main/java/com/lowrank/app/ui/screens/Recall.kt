@@ -61,18 +61,18 @@ fun RecallScreen() {
     Column(Modifier.fillMaxSize()) {
         PageTop("Recall") { if (c != null) Say("${q.cards.size} left", Type.codeSmall, k.muted) }
         if (c == null) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).page().padding(top = 40.dp)) {
+            Copyable(Modifier.weight(1f)) { Column(Modifier.verticalScroll(rememberScrollState()).page().padding(top = 40.dp)) {
                 Say(if (q.total == 0) "Nothing is due." else "Done. ${q.right} of ${q.total} right.", Type.title)
                 Say(if (q.total == 0) "Questions appear shortly before you would forget the answer. Asking earlier would waste your time."
                     else "What you knew rests for longer now. What you missed comes back soon.", Type.body, k.muted, Modifier.padding(top = 10.dp, bottom = 26.dp))
-            }
+            } }
             val next = s.queue.getOrNull(1)
             ActionBar { Act(if (next != null) "Next: ${next.kind.label.lowercase()}, ${next.minutes} min" else "Done", Modifier.fillMaxWidth()) { s.advance() } }
         } else key(c.id, q.cards.size) {
             val done = q.pick != null; val scroll = rememberScrollState()
             LaunchedEffect(done) { if (done) { withFrameNanos {}; scroll.animateScrollTo(scroll.maxValue) } }
             Column(Modifier.weight(1f).verticalScroll(scroll), horizontalAlignment = Alignment.CenterHorizontally) {
-                Column(Modifier.page().padding(top = 14.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Copyable { Column(Modifier.page().padding(top = 14.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Say(s.content.nodes[c.node]!!.title, Type.small, k.muted)
                     Prose(c.q, Modifier.padding(bottom = 8.dp), Type.head.copy(fontSize = Type.head.fontSize * 1.1, lineHeight = Type.head.lineHeight * 1.16))
                     q.order.forEach { i ->
@@ -88,7 +88,7 @@ fun RecallScreen() {
                         }
                         Say(if (q.pick == 0) "Comes back in ${span(s.mind.nextInterval(c, q.grade))}." else "This question comes back soon.", Type.small, k.muted)
                     }
-                }
+                } }
             }
             ActionBar { if (done) Act("Next", Modifier.fillMaxWidth()) { q.next() } else Quiet("I do not know", Modifier.fillMaxWidth()) { q.choose(Quiz.UNKNOWN) } }
         }

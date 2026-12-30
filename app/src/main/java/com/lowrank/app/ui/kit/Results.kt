@@ -5,11 +5,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.lowrank.app.lab.*
 import com.lowrank.app.mind.Learner
@@ -50,7 +53,7 @@ fun FailureView(f: LabEvent.Failure, modifier: Modifier = Modifier) {
     val k = ink
     Column(modifier.fillMaxWidth().border(1.dp, k.bad, Corner).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Say(if (f.line > 0) "${f.type}, line ${f.line}" else f.type, Type.head, k.bad)
-        SelectionContainer { Say(f.msg.ifEmpty { "No message." }, Type.code) }
+        Say(f.msg.ifEmpty { "No message." }, Type.code)
         if (f.advice.isNotEmpty()) Say(f.advice, Type.voice)
         if (f.locals.isNotEmpty()) {
             Say("What your variables held at that line", Type.small, k.muted)
@@ -66,7 +69,7 @@ fun TestsView(t: LabEvent.Tests, modifier: Modifier = Modifier) {
         if (t.results.isNotEmpty()) Say(if (t.ok) "All ${t.results.size} tests pass" else "$ok of ${t.results.size} tests pass", Type.title, if (t.ok) k.good else k.text)
         t.results.sortedBy { it.ok }.forEach { r ->
             Row {
-                Say(if (r.ok) "\u2713" else "\u2717", Type.codeBold, if (r.ok) k.good else k.bad, Modifier.width(24.dp))
+                Plain { Say(if (r.ok) "\u2713" else "\u2717", Type.codeBold, if (r.ok) k.good else k.bad, Modifier.width(24.dp)) }
                 Column(Modifier.weight(1f)) {
                     Say(r.name + if (r.hidden) "  (hidden)" else "", if (r.ok) Type.small else Type.smallBold, if (r.ok) k.muted else k.text)
                     if (!r.ok) {
@@ -83,15 +86,16 @@ fun TestsView(t: LabEvent.Tests, modifier: Modifier = Modifier) {
 @Composable
 fun VarView(v: Var, modifier: Modifier = Modifier, open: Boolean = false) {
     val k = ink; var more by remember(v) { mutableStateOf(open) }
-    Column(modifier.fillMaxWidth().tap { more = !more }.padding(vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier.fillMaxWidth().padding(bottom = if (more) 8.dp else 0.dp)) {
+        Plain { Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).tap { more = !more }, verticalAlignment = Alignment.CenterVertically) {
             Say(v.name, Type.codeBold, k.text, Modifier.weight(1f), 1)
             when (v.kind) {
                 "tensor", "array" -> { ShapeText(v.shape); Spacer(Modifier.width(10.dp)); Say(v.dtype + if (v.grad) " grad" else "", Type.codeSmall, k.muted) }
                 "module" -> Say("${v.type}  ${big(v.params.toDouble())} params", Type.codeSmall, k.muted)
-                else -> Say(v.text, Type.codeSmall, k.muted, Modifier.weight(1.4f, false), if (more) 8 else 1)
+                else -> Say(v.text, Type.codeSmall, k.muted, Modifier.weight(1.4f, false), 1)
             }
-        }
+        } }
+        if (more && v.kind !in setOf("tensor", "array", "module")) Say(v.text, Type.codeSmall, k.text)
         if (v.bad > 0) Say("${v.bad} values are nan or inf", Type.small, k.bad)
         if (more && (v.kind == "tensor" || v.kind == "array")) {
             Say(listOfNotNull(v.stats.joinToString("  ") { "${it.first} ${it.second}" }.ifEmpty { null }, if (v.stride.isEmpty()) null else "stride ${v.stride.joinToString(",", "(", ")")}" + if (v.contiguous) "" else ", not contiguous", v.fn.ifEmpty { null }?.let { "made by $it" }).joinToString("\n"), Type.codeSmall, k.muted, Modifier.padding(vertical = 6.dp))
@@ -102,12 +106,12 @@ fun VarView(v: Var, modifier: Modifier = Modifier, open: Boolean = false) {
         }
         if (v.kind == "module" && more) Column(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState())) {
             v.modules.forEach { m ->
-                Row(Modifier.padding(vertical = 1.dp)) {
-                    Say("  ".repeat(m.depth) + m.name.substringAfterLast('.') + " ", Type.code, k.text)
-                    Say(m.type + " ", Type.code, k.muted)
-                    m.out?.let { ShapeText(it, when (it.size) { 3 -> listOf("B", "T", "C"); 4 -> listOf("B", "C", "h", "w"); 2 -> listOf("B", "C"); else -> emptyList() }, Type.code) }
-                    if (m.own > 0) Say("  " + big(m.own.toDouble()), Type.code, k.act)
-                }
+                BasicText(buildAnnotatedString {   // one line of text, so that it is copied as one line
+                    withStyle(SpanStyle(color = k.text)) { append("  ".repeat(m.depth) + m.name.substringAfterLast('.') + " ") }
+                    append(m.type + " ")
+                    m.out?.let { append(shapeInk(it, when (it.size) { 3 -> listOf("B", "T", "C"); 4 -> listOf("B", "C", "h", "w"); 2 -> listOf("B", "C"); else -> emptyList() }, k)) }
+                    if (m.own > 0) withStyle(SpanStyle(color = k.act)) { append("  " + big(m.own.toDouble())) }
+                }, Modifier.padding(vertical = 1.dp), Type.code.copy(color = k.muted), softWrap = false)
             }
         }
     }
@@ -124,7 +128,10 @@ fun OutcomeView(o: Outcome, modifier: Modifier = Modifier, variables: Boolean = 
             Column { Lines(s, log = log, xName = "step"); Toggle("Logarithmic", log) { log = it } } }
         o.shows.forEach { VarView(it, open = true) }
         if (o.profile.isNotEmpty()) Parts(o.profile.map { Triple(it.op, it.share.toFloat(), k.t) }, 1f) { v -> "%.0f%%".format(v * 100) }
-        if (o.text.isNotEmpty()) SelectionContainer(Modifier.fillMaxWidth().background(k.raised).horizontalScroll(rememberScrollState()).padding(12.dp)) { Say(o.text.trimEnd(), Type.code) }
+        if (o.text.isNotEmpty()) Row(Modifier.fillMaxWidth().background(k.raised)) {
+            Box(Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(12.dp)) { Say(o.text.trimEnd(), Type.code) }
+            CopyMark(o.text.trimEnd(), "Copy output")
+        }
         o.ms?.let { if (o.tests == null && it > 0) Say(if (o.failure == null) "Finished in ${if (it < 1000) "%.0f ms".format(it) else "%.1f s".format(it / 1000)}" else "Stopped", Type.codeSmall, k.muted) }
         if (variables && o.vars.isNotEmpty()) Column { Say("Variables", Type.head, modifier = Modifier.padding(bottom = 4.dp)); o.vars.forEach { Rule(); VarView(it) } }
     }

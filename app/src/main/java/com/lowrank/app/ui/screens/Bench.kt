@@ -99,11 +99,11 @@ fun BenchScreen() {
                 if (b.trace.on) TraceBar(b.trace)
                 SymbolBar(b.code)
             }
-            @Composable fun output(m: Modifier) = Column(m.verticalScroll(rememberScrollState()).padding(16.dp)) {
+            @Composable fun output(m: Modifier) = Copyable(m) { Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
                 if (b.job != null) LabStatus(s.benchLab.state)
                 if (b.out.empty && b.job == null) Say("Output, live curves and every variable with its shape appear here.\n\nlab.log(step, loss=loss.item()) draws a curve.\nlab.show(x) draws a tensor.\nlab.model(net, x) lists every layer.\nlab.profile(fn) times each operation.", Type.body, k.muted)
                 OutcomeView(b.out)
-            }
+            } }
             if (wide) Row(Modifier.weight(1f)) { code(Modifier.weight(1.3f).fillMaxHeight()); output(Modifier.weight(1f).fillMaxHeight()) }
             else if (b.pane == 0) code(Modifier.weight(1f)) else output(Modifier.weight(1f).fillMaxWidth())
             Row(Modifier.fillMaxWidth().background(k.ground).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

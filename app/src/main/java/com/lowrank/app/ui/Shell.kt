@@ -9,11 +9,14 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -78,7 +81,9 @@ fun Root(s: Services) {
         androidx.core.view.WindowCompat.getInsetsController(a.window, a.window.decorView).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
         @Suppress("DEPRECATION") if (android.os.Build.VERSION.SDK_INT < 29) a.window.navigationBarColor = android.graphics.Color.TRANSPARENT   // else white icons on a white bar
     } }
-    CompositionLocalProvider(LocalInk provides k, LocalServices provides s) {
+    val board = LocalClipboard.current; val clipboard = remember(board) { PlainClipboard(board) }
+    val marked = remember(k) { TextSelectionColors(k.act, k.act.copy(alpha = .34f)) }
+    CompositionLocalProvider(LocalInk provides k, LocalServices provides s, LocalClipboard provides clipboard, LocalTextSelectionColors provides marked) {
         Studied(s)
         BackHandler(s.nav.stack.size > 1) { s.nav.back() }
         // safeDrawing includes the system bars and the keyboard, so nothing on any screen can end up behind them.

@@ -56,17 +56,17 @@ fun Modifier.tap(label: String? = null, role: Role = Role.Button, enabled: Boole
 fun Act(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) = Box(
     modifier.heightIn(min = 52.dp).clip(Corner).background(if (enabled) ink.act else ink.line).tap(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
     contentAlignment = Alignment.Center,
-) { Say(text, Type.head.copy(textAlign = TextAlign.Center), if (enabled) ink.onAct else ink.muted) }
+) { Plain { Say(text, Type.head.copy(textAlign = TextAlign.Center), if (enabled) ink.onAct else ink.muted) } }
 
 @Composable
 fun Quiet(text: String, modifier: Modifier = Modifier, color: Color = ink.text, enabled: Boolean = true, onClick: () -> Unit) = Box(
     modifier.heightIn(min = 48.dp).clip(Corner).border(1.dp, ink.line, Corner).tap(enabled = enabled, onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
     contentAlignment = Alignment.Center,
-) { Say(text, Type.smallBold.copy(fontSize = Type.body.fontSize * .94, textAlign = TextAlign.Center), if (enabled) color else ink.muted) }
+) { Plain { Say(text, Type.smallBold.copy(fontSize = Type.body.fontSize * .94, textAlign = TextAlign.Center), if (enabled) color else ink.muted) } }
 
 @Composable
 fun Link(text: String, modifier: Modifier = Modifier, color: Color = ink.act, onClick: () -> Unit) =
-    Box(modifier.heightIn(min = 48.dp).tap(onClick = onClick), contentAlignment = Alignment.CenterStart) { Say(text, Type.smallBold.copy(fontSize = Type.body.fontSize * .94), color) }
+    Box(modifier.heightIn(min = 48.dp).tap(onClick = onClick), contentAlignment = Alignment.CenterStart) { Plain { Say(text, Type.smallBold.copy(fontSize = Type.body.fontSize * .94), color) } }
 
 enum class Mark { Open, Right, Wrong, Dim }
 
@@ -78,8 +78,8 @@ fun Choice(text: String, mark: Mark, why: String = "", onClick: () -> Unit) {
         .tap(enabled = mark == Mark.Open, onClick = onClick).semantics { contentDescription = text.replace("**", "").replace("`", ""); if (mark == Mark.Right) stateDescription = "right"; if (mark == Mark.Wrong) stateDescription = "wrong" }
         .padding(horizontal = 14.dp, vertical = 13.dp), verticalArrangement = Arrangement.Center) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RichLine(text, Type.body, if (mark == Mark.Dim) k.muted else k.text, Modifier.weight(1f))
-            if (mark == Mark.Right || mark == Mark.Wrong) Say(if (mark == Mark.Right) "\u2713" else "\u2717", Type.codeBold, edge, Modifier.padding(start = 10.dp))
+            Box(Modifier.weight(1f)) { Plain(mark == Mark.Open) { RichLine(text, Type.body, if (mark == Mark.Dim) k.muted else k.text) } }
+            if (mark == Mark.Right || mark == Mark.Wrong) Plain { Say(if (mark == Mark.Right) "\u2713" else "\u2717", Type.codeBold, edge, Modifier.padding(start = 10.dp)) }
         }
         if (why.isNotEmpty()) RichLine(why, Type.voice, modifier = Modifier.padding(top = 8.dp))
     }
@@ -101,7 +101,7 @@ fun <T> Pick(options: List<T>, selected: T, name: (T) -> String, modifier: Modif
                 Modifier.heightIn(min = 44.dp).clip(Corner).background(if (on) ink.act else Color.Transparent)
                     .tap(role = Role.Tab) { onPick(o) }.semantics { this.selected = on }.padding(horizontal = 13.dp),
                 contentAlignment = Alignment.Center,
-            ) { Say(name(o), Type.smallBold, if (on) ink.onAct else ink.muted, maxLines = 1) }
+            ) { Plain { Say(name(o), Type.smallBold, if (on) ink.onAct else ink.muted, maxLines = 1) } }
         }
     }
 }
@@ -115,7 +115,7 @@ fun Toggle(name: String, on: Boolean, modifier: Modifier = Modifier, onChange: (
         drawRoundRect(if (on) k.act else k.muted, style = if (on) androidx.compose.ui.graphics.drawscope.Fill else androidx.compose.ui.graphics.drawscope.Stroke(1.6.dp.toPx()), cornerRadius = CornerRadius(3.dp.toPx()))
         if (on) { drawLine(k.onAct, Offset(size.width * .24f, size.height * .52f), Offset(size.width * .43f, size.height * .72f), 2.dp.toPx()); drawLine(k.onAct, Offset(size.width * .43f, size.height * .72f), Offset(size.width * .78f, size.height * .3f), 2.dp.toPx()) }
     }
-    Spacer(Modifier.width(9.dp)); Say(name, Type.small, k.text)
+    Spacer(Modifier.width(9.dp)); Plain { Say(name, Type.small, k.text) }
 }
 
 @Composable
@@ -157,7 +157,7 @@ fun Entry(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifi
         textStyle = style.copy(color = k.text), cursorBrush = SolidColor(k.act), singleLine = single,
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = !single, keyboardType = KeyboardType.Text, imeAction = if (!single) ImeAction.Default else if (next) ImeAction.Next else ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onDone() }, onNext = { focus.moveFocus(FocusDirection.Down) }),
-        decorationBox = { inner -> Box { if (value.isEmpty()) Say(hint, style, k.muted); inner() } })
+        decorationBox = { inner -> Box { if (value.isEmpty()) Plain { Say(hint, style, k.muted) }; inner() } })
 }
 
 @Composable
@@ -167,14 +167,16 @@ fun Rule(modifier: Modifier = Modifier, space: Dp = 0.dp) = Box(modifier.padding
 @Composable
 fun ShapeText(dims: List<Any>, names: List<String> = emptyList(), style: TextStyle = Type.codeBold) {
     val k = ink
-    androidx.compose.foundation.text.BasicText(androidx.compose.ui.text.buildAnnotatedString {
-        append("(")
-        dims.forEachIndexed { i, d ->
-            if (i > 0) append(", ")
-            val c = k.axis(names.getOrNull(i) ?: d.toString()) ?: k.text
-            pushStyle(androidx.compose.ui.text.SpanStyle(color = c)); append(d.toString()); pop()
-        }
-        if (dims.size == 1) append(",")
-        append(")")
-    }, style = style.copy(color = k.muted))
+    androidx.compose.foundation.text.BasicText(shapeInk(dims, names, k), style = style.copy(color = k.muted))
+}
+
+fun shapeInk(dims: List<Any>, names: List<String>, k: Ink) = androidx.compose.ui.text.buildAnnotatedString {
+    append("(")
+    dims.forEachIndexed { i, d ->
+        if (i > 0) append(", ")
+        val c = k.axis(names.getOrNull(i) ?: d.toString()) ?: k.text
+        pushStyle(androidx.compose.ui.text.SpanStyle(color = c)); append(d.toString()); pop()
+    }
+    if (dims.size == 1) append(",")
+    append(")")
 }

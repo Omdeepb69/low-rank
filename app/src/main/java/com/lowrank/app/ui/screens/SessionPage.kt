@@ -141,16 +141,16 @@ fun SessionScreen(id: String) {
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), list, contentPadding = PaddingValues(top = 26.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             item(key = "head") {
-                Column(Modifier.page().padding(bottom = 26.dp)) {
+                Copyable { Column(Modifier.page().padding(bottom = 26.dp)) {
                     Say(session.title, Type.title.copy(fontSize = Type.poster.fontSize * .84, lineHeight = Type.poster.lineHeight * .86))
                     RichLine(session.hook, Type.voice, k.muted, Modifier.padding(top = 12.dp))
                     if (session.url.isNotEmpty()) Say(session.url.removePrefix("https://"), Type.codeSmall, k.muted, Modifier.padding(top = 10.dp))
-                }
+                } }
             }
             itemsIndexed(session.blocks.take(run.last + 1), key = { n, _ -> n }) { n, b ->
-                Column(Modifier.page().padding(bottom = 30.dp)) { BlockView(b, n, run) }
+                Copyable { Column(Modifier.page().padding(bottom = 30.dp)) { BlockView(b, n, run) } }
             }
-            if (run.step >= total) item(key = "end") { Column(Modifier.page()) { Summary(s, run) } }
+            if (run.step >= total) item(key = "end") { Copyable { Column(Modifier.page()) { Summary(s, run) } } }
         }
         SessionBar(s, run, i, st)
     }
@@ -186,7 +186,7 @@ private fun Summary(s: Services, run: Run) {
     run.gained().forEach { (id, a, b) ->
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).tap { s.nav.go(Route.Node(id)) }, verticalAlignment = Alignment.CenterVertically) {
             Canvas(Modifier.size(44.dp, 20.dp)) { drawRect(k.heat(if (a <= 0) 0f else .16f + .84f * a.toFloat()), size = Size(size.width / 2 - 1, size.height)); drawRect(k.heat(.16f + .84f * b.toFloat()), Offset(size.width / 2, 0f), Size(size.width / 2, size.height)) }
-            Spacer(Modifier.width(14.dp)); Say(c.nodes[id]!!.title, Type.body, modifier = Modifier.weight(1f)); Say("${(b * 100).toInt()}%", Type.codeBold, k.muted)
+            Spacer(Modifier.width(14.dp)); Plain { Say(c.nodes[id]!!.title, Type.body, modifier = Modifier.weight(1f)); Say("${(b * 100).toInt()}%", Type.codeBold, k.muted) }
         }
     }
     val family = run.session.teaches.flatMap { t -> c.core.nodes.filter { it.idea == t.substringBefore('.') && it.id !in run.session.teaches && !s.mind.touched(it.id) } }.distinct().take(4)
@@ -275,7 +275,7 @@ fun RunCode(b: Block, s: Services) {
         }
         if (going != null) LabStatus(s.lab.state)
         OutcomeView(out, variables = false)
-        if (b.out.isNotBlank() && out.empty) { if (recorded) { Say("Recorded when this lesson was written", Type.small, k.muted); CodeView(b.out.trimEnd()) } else Link("Show the recorded output instead", color = k.muted) { recorded = true } }
+        if (b.out.isNotBlank() && out.empty) { if (recorded) { Say("Recorded when this lesson was written", Type.small, k.muted); CodeView(b.out.trimEnd(), label = "Copy output") } else Link("Show the recorded output instead", color = k.muted) { recorded = true } }
     }
 }
 
@@ -296,9 +296,9 @@ private fun Fill(st: Step, check: () -> Unit) {
         Box(Modifier.fillMaxWidth().background(k.raised).horizontalScroll(rememberScrollState()).padding(14.dp)) { BasicText(shown, style = Type.code.copy(color = k.text), softWrap = false) }
         b.blanks.indices.forEach { i ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Say("${i + 1}", Type.codeBold, k.act, Modifier.width(26.dp))
+                Plain { Say("${i + 1}", Type.codeBold, k.act, Modifier.width(26.dp)) }
                 Entry(st.text[i], { st.type(i, it) }, Modifier.weight(1f), if (b.blanks[i].any { it.isEmpty() }) "what belongs here? (may be empty)" else "what belongs here?", Type.code, label = "Blank ${i + 1}", next = i < b.blanks.size - 1, enabled = !st.over, onDone = check)
-                if (st.marks[i] != 0) { val ok = st.marks[i] != 2; Say(if (ok) "\u2713" else "\u2717", Type.codeBold, if (st.marks[i] == 3) k.muted else if (ok) k.good else k.bad, Modifier.padding(start = 12.dp)) }
+                if (st.marks[i] != 0) { val ok = st.marks[i] != 2; Plain { Say(if (ok) "\u2713" else "\u2717", Type.codeBold, if (st.marks[i] == 3) k.muted else if (ok) k.good else k.bad, Modifier.padding(start = 12.dp)) } }
             }
         }
         Note(st)
@@ -310,7 +310,7 @@ private fun Fill(st: Step, check: () -> Unit) {
 private fun Parsons(st: Step) {
     val k = ink; val b = st.b; val order = remember(b) { st.lines.indices.shuffled(Random(b.lines.hashCode())) }
     @Composable fun line(i: Int, mark: Boolean) = Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(if (mark) k.bad.copy(alpha = .25f) else k.raised).tap(enabled = !st.over) { st.tap(i) }.semantics { contentDescription = st.lines[i] }.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 12.dp)) {
-        BasicText(remember(i, k) { codeInk(st.lines[i], k) }, style = Type.code.copy(color = k.text), softWrap = false)
+        Plain(!st.over) { BasicText(remember(i, k) { codeInk(st.lines[i], k) }, style = Type.code.copy(color = k.text), softWrap = false) }
     }
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Ask(b.q); Spacer(Modifier.height(8.dp))
@@ -356,9 +356,9 @@ private fun Bug(st: Step, tap: (Int) -> Unit) {
                 val hit = i in st.picks
                 Row(Modifier.fillMaxWidth().heightIn(min = if (l.isBlank()) 12.dp else 44.dp).background(if (hit) (if (i == b.line) k.good else k.bad).copy(alpha = .2f) else androidx.compose.ui.graphics.Color.Transparent)
                     .then(if (l.isBlank()) Modifier else Modifier.tap(enabled = !st.over && !hit) { tap(i) }.semantics { contentDescription = "Line ${i + 1}: ${l.trim()}" }), verticalAlignment = Alignment.CenterVertically) {
-                    Say("${i + 1}", Type.codeSmall, k.muted, Modifier.width(34.dp).padding(start = 12.dp))
-                    Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) { BasicText(remember(l, k) { codeInk(l, k) }, style = Type.code.copy(color = k.text), softWrap = false) }
-                    if (hit) Say(if (i == b.line) "\u2713" else "\u2717", Type.codeBold, if (i == b.line) k.good else k.bad, Modifier.padding(horizontal = 10.dp))
+                    Plain { Say("${i + 1}", Type.codeSmall, k.muted, Modifier.width(34.dp).padding(start = 12.dp)) }
+                    Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) { Plain(!st.over) { BasicText(remember(l, k) { codeInk(l, k) }, style = Type.code.copy(color = k.text), softWrap = false) } }
+                    if (hit) Plain { Say(if (i == b.line) "\u2713" else "\u2717", Type.codeBold, if (i == b.line) k.good else k.bad, Modifier.padding(horizontal = 10.dp)) }
                 }
             }
         }

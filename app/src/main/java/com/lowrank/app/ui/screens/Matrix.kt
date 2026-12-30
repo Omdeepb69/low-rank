@@ -117,16 +117,16 @@ private fun ColumnScope.Readout(s: Services, id: String, long: Boolean, onPick: 
     s.mind.version
     val missing = s.mind.missing(id)
     // Room for a title of two lines, so the matrix does not move while a finger slides over it.
-    Column(Modifier.heightIn(min = if (long) 0.dp else (110 * androidx.compose.ui.platform.LocalDensity.current.fontScale).dp)) {
+    Copyable { Column(Modifier.heightIn(min = if (long) 0.dp else (110 * androidx.compose.ui.platform.LocalDensity.current.fontScale).dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Say("${idea.name} in ${land.name}", Type.small, k.muted, Modifier.weight(1f), 1)
             Say(strengthWord(s, id), Type.small, k.muted)
         }
         Say(n.title, Type.title, modifier = Modifier.padding(top = 2.dp), maxLines = 2)
         Say(n.gloss, Type.body, k.text, Modifier.padding(top = 4.dp), if (long) 5 else 2)
-    }
+    } }
     if (long) {
-        Spacer(Modifier.height(14.dp)); Say(idea.claim, Type.voice, k.muted); Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(14.dp)); Copyable { Say(idea.claim, Type.voice, k.muted) }; Spacer(Modifier.height(10.dp))
         if (n.needs.isNotEmpty()) { Legend("Builds on", k.b); n.needs.forEach { NodeLine(s, it) { onPick(it) } } }
         s.content.leadsTo[id]?.let { l -> Spacer(Modifier.height(10.dp)); Legend("Opens the way to", k.t); l.forEach { x -> NodeLine(s, x) { onPick(x) } } }
         Spacer(Modifier.height(16.dp))
@@ -155,10 +155,10 @@ fun strengthWord(s: Services, id: String): String {
 @Composable
 fun NodeLine(s: Services, id: String, onClick: () -> Unit = { s.nav.go(Route.Node(id)) }) {
     val k = ink; val n = s.content.nodes[id] ?: return; s.mind.version
-    Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).tap(onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
+    Plain { Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).tap(onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
         val x = s.mind.strength(id).toFloat()
         Canvas(Modifier.size(16.dp)) { drawRect(k.heat(if (x <= 0) 0f else .16f + .84f * x)) }
         Spacer(Modifier.width(12.dp)); Say(n.title, Type.body, modifier = Modifier.weight(1f), maxLines = 1)
         Say(s.content.lands[n.land]!!.name, Type.small, k.muted)
-    }
+    } }
 }

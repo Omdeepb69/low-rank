@@ -17,6 +17,7 @@
 - **Long runs in the background.** Android may stop the Python process when the app is not visible. Keep the app open during a long experiment.
 - **Phones with 16 KB memory pages.** The native libraries were built for 4 KB pages. Some newest devices need the compatibility mode that Android offers for such apps, or may not run them at all.
 - **Android 8, 12 and 15 are the versions the app ran on**, all emulated. The versions between them are covered by an automatic check for missing system functions, not by a run.
+- **Labels inside charts and diagrams** are drawn, so they cannot be selected. In a lesson, a selection covers one step at a time. "Copy" writes formulas out as TeX, but other entries of the menu, such as "Translate", hand the text to other apps without them.
 - **32-bit phones** are not supported.
 - **The result of a test is not a proof.** Hidden tests catch the mistakes we thought of. Every problem has at least one wrong variant that the tests must reject, but an unusual wrong solution can still pass.
 
