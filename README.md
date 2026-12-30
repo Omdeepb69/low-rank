@@ -71,3 +71,7 @@ Before that, `gh workflow run device.yml` runs the whole curriculum inside the a
 | [Challenges](docs/CHALLENGES.md), [templates](docs/TEMPLATES.md), [papers](docs/PAPERS.md) | Indexes |
 | [Test results](docs/TEST_RESULTS.md) | What was checked, how, and the numbers |
 | [Known limitations](docs/KNOWN_LIMITATIONS.md) | What does not work, or was not tested |
+
+## License
+
+[MIT](LICENSE) for the code and the learning content. The typeface and the libraries in the APK keep [their own licences](docs/licenses/THIRD_PARTY.md).
