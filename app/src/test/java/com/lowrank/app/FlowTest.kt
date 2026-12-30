@@ -168,6 +168,6 @@ class FlowTest {
         assertEquals(LABS.size, src.values.toSet().size)
         val main = "import runpy, traceback, os\nbad = []\nfor n in ${src.keys.map { "'${it.removeSuffix(".py")}'" }}:\n    print('##', n)\n    try: __import__(n)\n    except BaseException as e: bad.append(n); print('BAD', n, repr(e))\nprint('failing:', bad)\n"
         val out = runBlocking { HostLab().submit(Job.Run(src + ("main.py" to main), "main.py")).toList() }.filterIsInstance<LabEvent.Out>().joinToString("") { it.s }
-        File(System.getProperty("shots")!!, "labs.txt").writeText(out); assertTrue(out.takeLast(1500), "failing: []" in out)
+        File(System.getProperty("shots")!!, "labs.txt").apply { parentFile!!.mkdirs() }.writeText(out); assertTrue(out.takeLast(1500), "failing: []" in out)
     }
 }
