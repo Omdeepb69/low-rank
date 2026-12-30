@@ -1,0 +1,48 @@
+name: Walk
+
+# Uses the app on an emulator like a person: reads, taps, and types on the real keyboard.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Test the app as it was at this tag or commit
+        default: ""
+      probe:
+        description: Only look at the first minutes
+        type: boolean
+        default: false
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  walk:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "small phone, Android 8", api: 26, size: 720x1280, density: 320, font: "1.0" }
+          - { name: "phone, Android 12, large text", api: 31, size: 1080x2340, density: 440, font: "1.3" }
+          - { name: "phone, Android 15", api: 35, size: 1080x2400, density: 420, font: "1.0" }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - if: inputs.ref != ''
+        run: git checkout "$REF" -- app content
+        env: { REF: "${{ inputs.ref }}" }
+      - uses: ./.github/actions/setup
+      - run: ./gradlew :app:assembleEmuRelease --console=plain
+      - uses: ./.github/actions/emulator
+        with: { api: "${{ matrix.api }}" }
+      - run: |
+          adb shell wm size ${{ matrix.size }}; adb shell wm density ${{ matrix.density }}; adb shell settings put system font_scale ${{ matrix.font }}
+          adb install -r app/build/outputs/apk/emu/release/app-emu-release.apk
+          python3 tools/walk.py walk $PROBE
+        env: { PROBE: "${{ inputs.probe && '--probe' || '' }}" }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: "walk-${{ matrix.api }}", path: walk }

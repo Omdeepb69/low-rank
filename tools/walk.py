@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Uses the installed app on an emulator the way a person does: reads the screen, taps, types on the real keyboard.
+
+    python3 tools/walk.py out_folder [--sessions first-function,contraction] [--probe]
+
+It fails when something that should be there is missing, when the keyboard covers the field being typed in or the
+button that checks it, or when the app crashes. A screenshot of every step lands in the folder.
+Correct answers come from the content files, so whole lessons can be worked through.
+"""
+import json, os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONTENT = os.path.join(ROOT, "app/src/main/assets/content")
+APP = "com.lowrank.app"
+OUT = sys.argv[1]
+os.makedirs(OUT, exist_ok=True)
+arg = lambda n, d="": sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
+CORE = json.load(open(CONTENT + "/core.json"))
+shots = 0
+
+
+def adb(*a, binary=False, check=False):
+    r = subprocess.run(["adb", *a], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90)
+    if check and r.returncode:
+        raise RuntimeError(" ".join(a) + ": " + r.stderr.decode())
+    return r.stdout if binary else r.stdout.decode(errors="replace")
+
+
+def sh(cmd):
+    return adb("shell", cmd)
+
+
+class Node:
+    def __init__(self, e):
+        self.text, self.desc, self.cls = e.get("text") or "", e.get("content-desc") or "", e.get("class") or ""
+        self.on, self.tap, self.focus = e.get("enabled") == "true", e.get("clickable") == "true", e.get("focused") == "true"
+        self.x1, self.y1, self.x2, self.y2 = map(int, re.findall(r"-?\d+", e.get("bounds")))
+    mid = property(lambda s: ((s.x1 + s.x2) // 2, (s.y1 + s.y2) // 2))
+    field = property(lambda s: "EditText" in s.cls)
+    def __repr__(self):
+        return "%r%s [%d,%d][%d,%d]" % (self.text or self.desc, "" if self.on else " (off)", self.x1, self.y1, self.x2, self.y2)
+
+
+def screen():
+    for _ in range(6):
+        sh("uiautomator dump /sdcard/w.xml")
+        x = adb("exec-out", "cat", "/sdcard/w.xml")
+        if x.startswith("<?xml"):
+            n = [Node(e) for e in ET.fromstring(x[:x.rindex(">") + 1]).iter("node")]
+            if any(e.y2 > e.y1 for e in n):
+                return n
+        time.sleep(.6)
+    raise RuntimeError("the screen cannot be read")
+
+
+def size():
+    w, h = re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1]
+    return int(w), int(h)
+
+
+W, H = size()
+
+
+def keyboard():
+    """Top edge of the keyboard, or the bottom of the screen when it is closed."""
+    if "mInputShown=true" not in sh("dumpsys input_method | grep mInputShown"):
+        return H
+    d = sh("dumpsys window InputMethod")
+    tops = [int(y) for y in re.findall(r"mGivenContentInsets=\[\d+,(\d+)\]", d) if int(y) > 0]
+    frame = re.search(r"(?:mFrame|frame)=\[\d+,(\d+)\]", d)
+    base = int(frame.group(1)) if frame else 0
+    return base + tops[0] if tops else (base or H)
+
+
+def shot(name):
+    global shots
+    shots += 1
+    open("%s/%03d-%s.png" % (OUT, shots, re.sub(r"\W+", "-", name)[:40]), "wb").write(adb("exec-out", "screencap", "-p", binary=True))
+
+
+class Missing(Exception):
+    pass
+
+
+def say(*a):
+    print(*a, flush=True)
+
+
+def swipe(up=True, part=.38):
+    a, b = int(H * (.5 + part / 2)), int(H * (.5 - part / 2))
+    if keyboard() < H:
+        a, b = int(H * .42), int(H * .2)
+    sh("input swipe %d %d %d %d 260" % ((W // 2, a, W // 2, b) if up else (W // 2, b, W // 2, a)))
+    time.sleep(.7)
+
+
+def find(want, exact=True, scroll=8, clickable=False, off=False, up=True):
+    f = want if callable(want) else (lambda n: (n.text == want or n.desc == want) if exact else want in n.text or want in n.desc)
+    last = None
+    for i in range(scroll + 1):
+        nodes = screen()
+        kb = keyboard()
+        hits = [n for n in nodes if f(n) and n.y2 - n.y1 > 8 and n.mid[1] < kb and n.mid[1] > 40 and (not clickable or n.tap) and (off or n.on)]
+        if hits:
+            return hits[-1]
+        now = [(n.text, n.y1) for n in nodes]
+        if i < scroll:
+            if now == last:
+                break
+            last = now
+            swipe(up)
+    raise Missing("not on the screen: %s\n   seen: %s" % (want if isinstance(want, str) else "element", [n for n in screen() if n.text or n.desc][:40]))
+
+
+def tap(want, wait=.9, **k):
+    n = find(want, **k)
+    sh("input tap %d %d" % n.mid)
+    time.sleep(wait)
+    return n
+
+
+def there(want, **k):
+    try:
+        return find(want, scroll=0, **k)
+    except Missing:
+        return None
+
+
+def type_in(n, text, button=None):
+    """Tap a field, type, and insist that the learner can see the field and the button above the keyboard."""
+    sh("input tap %d %d" % n.mid)
+    time.sleep(1.6)
+    kb = keyboard()
+    f = [x for x in screen() if x.field and x.focus]
+    shot("typing")
+    if not f:
+        raise Missing("the field did not take the focus")
+    if kb == H:
+        say("   note: no keyboard came up")
+    if f[0].y2 > kb + 4 or f[0].y1 < 0:
+        raise Missing("the keyboard (top %d) covers the field %s" % (kb, f[0]))
+    if button and not [x for x in screen() if x.text == button and x.y2 <= kb + 4]:
+        raise Missing("the keyboard (top %d) covers the button %r" % (kb, button))
+    q = text.replace("\\", "\\\\").replace(" ", "%s")
+    q = re.sub(r"([()<>|;&*~\"'`$\[\]{}#!?])", r"\\\1", q)
+    if q:
+        sh("input text " + q)
+        time.sleep(.5)
+
+
+def plain(s):
+    """What the screen shows for a piece of inline markdown without formulas."""
+    return re.sub(r"\*\*|`", "", s)
+
+
+def option(n, t):
+    a, b = re.sub(r"\W+", "", n.text or n.desc), re.sub(r"\W+", "", plain(t))
+    return n.tap and b and (a == b or a.startswith(b))
+
+
+def bar(label, **k):
+    return tap(label, scroll=0, **k)
+
+
+def lesson(sid):
+    blocks = json.load(open("%s/session/%s.json" % (CONTENT, sid)))["blocks"]
+    say("lesson", sid, len(blocks), "steps")
+    for i, b in enumerate(blocks):
+        k = b["k"]
+        say("  step", i + 1, k)
+        if k == "predict":
+            wrong = next(o for o in b["opts"] if not o["ok"])
+            right = next(o for o in b["opts"] if o["ok"])
+            if "$" in right["t"]:
+                bar("Show me")
+            else:
+                if i % 2 and "$" not in wrong["t"]:
+                    tap(lambda n: option(n, wrong["t"]))
+                tap(lambda n: option(n, right["t"]))
+        elif k == "number":
+            type_in(find(lambda n: n.field), "%g" % b["answer"], "Check")
+            bar("Check")
+        elif k == "fill":
+            for j, v in enumerate(b["blanks"]):
+                type_in(find("Blank %d" % (j + 1)), v[0], "Check")
+            bar("Check")
+        elif k == "shapes":
+            for j, d in enumerate(b["dims"] if "dims" in b else [None] * 9):
+                pass
+            bar("Show me")
+        elif k == "parsons":
+            for l in b["lines"]:
+                tap(lambda n: n.tap and n.on and (n.desc or n.text).strip() == l.strip(), up=True) if there(lambda n: n.tap and (n.desc or n.text).strip() == l.strip()) else find_any(l)
+            bar("Check")
+        elif k == "bug":
+            tap("Line %d" % (b["line"] + 1))
+        elif k == "reflect":
+            type_in(find(lambda n: n.field), "because the slope is one", "Compare")
+            bar("Compare")
+            tap("Yes")
+        shot("%s-%d-%s" % (sid, i + 1, k))
+        bar("Finish" if i == len(blocks) - 1 else "Continue", wait=1.3)
+    find("What changed")
+    shot(sid + "-done")
+
+
+def find_any(line):
+    """A line may be above or below what is visible."""
+    f = lambda n: n.tap and n.on and (n.desc or n.text).strip() == line.strip()
+    try:
+        tap(f)
+    except Missing:
+        tap(f, up=False)
+
+
+def recall():
+    """Answers every waiting question: some right, one wrong, one not known."""
+    n = 0
+    while not there("Done", exact=False) and n < 30:
+        q = there(lambda x: re.fullmatch(r"\d+ left", x.text))
+        if not q:
+            break
+        for want in ("Show the choices",):
+            if there(want):
+                tap(want, scroll=0)
+        if n == 0:
+            shot("recall")
+        card = None
+        texts = [re.sub(r"\W+", "", x.text) for x in screen()]
+        for c in CORE["cards"]:
+            if "$" not in c["q"] and re.sub(r"\W+", "", plain(c["q"])) in texts:
+                card = c
+        if card and "$" not in card["a"] and n != 1:
+            tap(lambda x: option(x, card["a"]))
+        else:
+            tap("I do not know")
+        if n < 3:
+            shot("recall-answered")
+        tap("Next", scroll=0)
+        n += 1
+    say("recall:", n, "questions answered")
+    if not n:
+        raise Missing("no question could be answered")
+
+
+def fresh(level="I write Python"):
+    sh("am force-stop " + APP)
+    sh("pm clear " + APP)
+    sh("am start -W -n %s/.MainActivity" % APP)
+    time.sleep(4)
+    shot("welcome")
+    tap("Begin")
+    tap(level, exact=False)
+    shot("welcome-level")
+    tap("Next")
+    shot("welcome-goal")
+    tap("Show me the first step", wait=1.6)
+    shot("first-plan")
+
+
+def probe():
+    """What a new learner met in version 1.1.0."""
+    fresh()
+    tap(lambda n: n.text.startswith("Start,"), wait=2)
+    shot("start-leads-to")
+    say("first screen:", [n for n in screen() if n.text][:12])
+    say("fields to answer in:", len([n for n in screen() if n.field]))
+    fresh("I have never programmed")
+    tap(lambda n: n.text.startswith("Start,"), wait=2)
+    for i in range(5):
+        if i in (2, 4):
+            b = json.load(open(CONTENT + "/session/first-function.json"))["blocks"][i]
+            tap(lambda n: option(n, next(o for o in b["opts"] if o["ok"])["t"]))
+        tap("Continue", wait=1.4)
+    type_in(find(lambda n: n.field), "2", "Check")
+
+
+def crashed():
+    return "Process: " + APP in adb("logcat", "-d", "-b", "crash")
+
+
+def main():
+    adb("logcat", "-c")
+    sh("settings put secure show_ime_with_hard_keyboard 1")
+    ok = True
+    try:
+        if "--probe" in sys.argv:
+            probe()
+        else:
+            fresh()
+            find("Now", scroll=0)
+            tap(lambda n: n.text.startswith("Start,"), wait=2)
+            say("first screen after Start:", [n.text for n in screen() if n.text][:4])
+            sh("input keyevent BACK")
+            time.sleep(1)
+            tap("Quick check", exact=False, wait=1.5)
+            find("Matrix", scroll=0)          # the tabs stay
+            recall()
+            fresh("I have never programmed")
+            tap(lambda n: n.text.startswith("Start,"), wait=2)
+            lesson("first-function")
+    except Exception as e:
+        ok = False
+        shot("FAILED")
+        say("::error::%s: %s" % (type(e).__name__, e))
+    if crashed():
+        ok = False
+        say("::error::the app crashed\n" + adb("logcat", "-d", "-b", "crash"))
+    say("walk", "passed" if ok else "FAILED")
+    sys.exit(0 if ok else 1)
+
+
+main()
