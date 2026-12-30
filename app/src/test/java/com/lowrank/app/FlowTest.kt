@@ -119,7 +119,7 @@ class FlowTest {
     }
     private fun answer(b: Block) {
         fun list() = rule.onNode(hasScrollToIndexAction())
-        fun type(label: String, v: String) { list().performScrollToNode(hasAnyDescendant(hasContentDescription(label)) or hasContentDescription(label)); rule.onAllNodesWithContentDescription(label).onLast().performScrollTo().performTextReplacement(v) }
+        fun type(label: String, v: String) { val open = hasContentDescription(label) and isEnabled(); list().performScrollToNode(hasAnyDescendant(open) or open); rule.onNode(open).performScrollTo().performTextReplacement(v) }
         when (b.k) {
             "predict" -> tapDesc(b.opts.first { it.ok }.t)
             "number" -> { type("Type a number", com.lowrank.app.ui.screens.Step.plain(b.answer)); tap("Check") }
