@@ -115,14 +115,15 @@ fun SessionScreen(id: String) {
     // Item 0 is the title, so step i is item i + 1.
     val list = rememberLazyListState(initialFirstVisibleItemIndex = if (run.step in 1 until total) run.step + 1 else 0)
     val focus = LocalFocusManager.current; val keys = LocalSoftwareKeyboardController.current
-    fun closeKeyboard() { keys?.hide(); focus.clearFocus() }   // Android 8 keeps it open when only the focus goes
+    fun closeKeyboard() { keys?.hide(); focus.clearFocus() }
+    // Answered fields are disabled: Android 8 gives a lost focus to the first field it finds, and that would open the keyboard again.
     LaunchedEffect(Unit) { if (session.blocks.any { it.k == "code" && !it.slow }) s.lab.warm() }
     DisposableEffect(run) { onDispose { run.keep() } }
     val i = run.now; val st = run.at(i)
     LaunchedEffect(st.text.toList(), st.picks.toList()) { delay(500); run.keep() }
     // These run after the new step is laid out. Scrolling before that would stop short of it.
     val first = remember(run) { intArrayOf(run.step) }
-    LaunchedEffect(run.step) { if (first[0] != run.step) { first[0] = run.step; closeKeyboard(); withFrameNanos {}; list.animateScrollToItem(run.step + 1) } }
+    LaunchedEffect(run.step) { if (first[0] != run.step) { first[0] = run.step; withFrameNanos {}; list.animateScrollToItem(run.step + 1) } }
     LaunchedEffect(i, st.tries, st.picks.size, st.open, st.over) {
         if (st.over || st.open) closeKeyboard()
         if (st.tries == 0 && !st.over && !st.open) return@LaunchedEffect
@@ -246,7 +247,7 @@ private fun Number(st: Step, check: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Ask(b.q)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Entry(st.text[0], { st.type(0, it) }, Modifier.widthIn(max = 240.dp).weight(1f, fill = false), "Type a number", Type.codeBold, onDone = check)
+            Entry(st.text[0], { st.type(0, it) }, Modifier.widthIn(max = 240.dp).weight(1f, fill = false), "Type a number", Type.codeBold, enabled = !st.over, onDone = check)
             if (b.unit.isNotEmpty()) Say(b.unit, Type.body, k.muted)
         }
         Note(st)
@@ -296,7 +297,7 @@ private fun Fill(st: Step, check: () -> Unit) {
         b.blanks.indices.forEach { i ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Say("${i + 1}", Type.codeBold, k.act, Modifier.width(26.dp))
-                Entry(st.text[i], { st.type(i, it) }, Modifier.weight(1f), if (b.blanks[i].any { it.isEmpty() }) "what belongs here? (may be empty)" else "what belongs here?", Type.code, label = "Blank ${i + 1}", next = i < b.blanks.size - 1, onDone = check)
+                Entry(st.text[i], { st.type(i, it) }, Modifier.weight(1f), if (b.blanks[i].any { it.isEmpty() }) "what belongs here? (may be empty)" else "what belongs here?", Type.code, label = "Blank ${i + 1}", next = i < b.blanks.size - 1, enabled = !st.over, onDone = check)
                 if (st.marks[i] != 0) { val ok = st.marks[i] != 2; Say(if (ok) "\u2713" else "\u2717", Type.codeBold, if (st.marks[i] == 3) k.muted else if (ok) k.good else k.bad, Modifier.padding(start = 12.dp)) }
             }
         }
@@ -370,7 +371,7 @@ private fun Reflect(st: Step) {
     val k = ink
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Ask(st.b.q)
-        Entry(st.text[0], { st.type(0, it) }, Modifier.fillMaxWidth().heightIn(min = 96.dp), "Say it in your own words. One sentence is enough.", Type.body, single = false, label = "Your answer")
+        Entry(st.text[0], { st.type(0, it) }, Modifier.fillMaxWidth().heightIn(min = 96.dp), "Say it in your own words. One sentence is enough.", Type.body, single = false, label = "Your answer", enabled = !st.over && !st.open)
         if (st.open) Column(Modifier.fillMaxWidth().border(1.dp, k.line, Corner).padding(14.dp)) { Say("One good answer", Type.small, k.muted); Prose(st.b.model, Modifier.padding(top = 6.dp), Type.voice) }
         if (st.grade.isNotEmpty()) Say("You said: ${st.grade}", Type.small, k.muted)
     }

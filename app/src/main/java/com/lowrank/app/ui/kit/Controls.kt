@@ -146,14 +146,14 @@ fun Slide(name: String, value: Float, range: ClosedFloatingPointRange<Float>, mo
 }
 
 @Composable
-fun Entry(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, hint: String = "", style: TextStyle = Type.body, single: Boolean = true, label: String = hint, next: Boolean = false, onDone: () -> Unit = {}) {
+fun Entry(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, hint: String = "", style: TextStyle = Type.body, single: Boolean = true, label: String = hint, next: Boolean = false, enabled: Boolean = true, onDone: () -> Unit = {}) {
     val k = ink; val focus = LocalFocusManager.current
     val src = remember { MutableInteractionSource() }; val on by src.collectIsFocusedAsState()
     // The system only keeps the cursor in view. Keep the whole field clear of the keyboard and the bar above it.
     val view = remember { BringIntoViewRequester() }; val d = LocalDensity.current; val ime = WindowInsets.ime.getBottom(d); var box by remember { mutableStateOf(IntSize.Zero) }
     LaunchedEffect(on, ime) { if (on) { delay(90); with(d) { view.bringIntoView(Rect(0f, -12.dp.toPx(), box.width.toFloat(), box.height + 12.dp.toPx())) } } }
     BasicTextField(value, onChange, modifier.bringIntoViewRequester(view).onSizeChanged { box = it }.heightIn(min = 48.dp).semantics { contentDescription = label }.clip(Corner).background(k.raised).border(if (on) 2.dp else 1.dp, if (on) k.act else k.line, Corner).padding(horizontal = 14.dp, vertical = 12.dp),
-        interactionSource = src,
+        enabled = enabled, interactionSource = src,
         textStyle = style.copy(color = k.text), cursorBrush = SolidColor(k.act), singleLine = single,
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = !single, keyboardType = KeyboardType.Text, imeAction = if (!single) ImeAction.Default else if (next) ImeAction.Next else ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onDone() }, onNext = { focus.moveFocus(FocusDirection.Down) }),
