@@ -29,6 +29,14 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with: { torch: "true" }
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/repository/org/robolectric, key: robolectric-15-13954326-i7 }
+      - name: Android for the screen tests
+        run: |
+          v=15-robolectric-13954326-i7; d=~/.m2/repository/org/robolectric/android-all-instrumented/$v; mkdir -p "$d"
+          for f in pom pom.sha512 jar jar.sha512; do   # Maven answers 429 now and then
+            [ -s "$d/android-all-instrumented-$v.$f" ] || curl -fsSL --retry 8 --retry-delay 15 --retry-all-errors -o "$d/android-all-instrumented-$v.$f" "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.$f"
+          done
       - run: ./gradlew :app:testEmuDebugUnitTest :app:lintEmuDebug --console=plain
       - if: failure()
         uses: actions/upload-artifact@v7
