@@ -63,19 +63,23 @@ W, H = size()
 
 
 def keyboard():
-    """Top edge of the keyboard, or the bottom of the screen when it is closed."""
+    """Top edge of the keyboard, or the bottom of the screen when it is closed or cannot be located."""
     if "mInputShown=true" not in sh("dumpsys input_method | grep mInputShown"):
         return H
-    d = sh("dumpsys window InputMethod")
-    tops = [int(y) for y in re.findall(r"mGivenContentInsets=\[\d+,(\d+)\]", d) if int(y) > 0]
-    frame = re.search(r"(?:mFrame|frame)=\[\d+,(\d+)\]", d)
-    base = int(frame.group(1)) if frame else 0
-    return base + tops[0] if tops else (base or H)
+    tops = []
+    for l in sh("dumpsys window | grep -iE 'type=(ITYPE_)?ime|mGivenContentInsets|mGivenVisibleInsets'").splitlines():
+        m = re.search(r"type=(?:ITYPE_)?ime.*?frame=\[\d+,(\d+)\]\[\d+,(\d+)\].*visible=true", l, re.I)
+        if m and int(m.group(2)) > int(m.group(1)):
+            tops.append(int(m.group(1)))
+        tops += [int(y) for y in re.findall(r"mGiven(?:Content|Visible)Insets=\[\d+,(\d+)\]", l)]
+    tops = [t for t in tops if H * .25 < t < H * .95]
+    return min(tops) if tops else H
 
 
 def shot(name):
     global shots
     shots += 1
+    open("%s/%03d.xml" % (OUT, shots), "w").write(adb("exec-out", "cat", "/sdcard/w.xml"))
     open("%s/%03d-%s.png" % (OUT, shots, re.sub(r"\W+", "-", name)[:40]), "wb").write(adb("exec-out", "screencap", "-p", binary=True))
 
 
@@ -160,17 +164,27 @@ def plain(s):
 
 
 def option(n, t):
-    a, b = re.sub(r"\W+", "", n.text or n.desc), re.sub(r"\W+", "", plain(t))
-    return n.tap and b and (a == b or a.startswith(b))
+    return n.on and n.desc == plain(t)
 
 
 def bar(label, **k):
     return tap(label, scroll=0, **k)
 
 
+def tabs():
+    """The five tabs are in place. Some versions report no position for what is near the bottom edge."""
+    for _ in range(5):
+        n = {x.text: x for x in screen() if x.text}
+        if all(t in n for t in ("Now", "Matrix", "Practice", "Bench", "Shelf")):
+            return
+        time.sleep(.5)
+    raise Missing("the tabs are gone")
+
+
 def lesson(sid):
     blocks = json.load(open("%s/session/%s.json" % (CONTENT, sid)))["blocks"]
     say("lesson", sid, len(blocks), "steps")
+    tabs()
     for i, b in enumerate(blocks):
         k = b["k"]
         say("  step", i + 1, k)
@@ -196,7 +210,7 @@ def lesson(sid):
             bar("Check")
         elif k == "parsons":
             for l in b["lines"]:
-                tap(lambda n: n.tap and n.on and (n.desc or n.text).strip() == l.strip(), up=True) if there(lambda n: n.tap and (n.desc or n.text).strip() == l.strip()) else find_any(l)
+                find_any(l)
             bar("Check")
         elif k == "bug":
             tap(lambda n: n.desc.startswith("Line %d:" % (b["line"] + 1)))
@@ -214,7 +228,7 @@ def lesson(sid):
 
 def find_any(line):
     """A line may be above or below what is visible."""
-    f = lambda n: n.tap and n.on and (n.desc or n.text).strip() == line.strip()
+    f = lambda n: n.on and n.desc.strip() == line.strip()
     try:
         tap(f)
     except Missing:
@@ -293,13 +307,13 @@ def main():
             probe()
         else:
             fresh()
-            find("Now", scroll=0)
+            tabs()
             tap(lambda n: n.text.startswith("Start,"), wait=2)
             say("first screen after Start:", [n.text for n in screen() if n.text][:4])
             sh("input keyevent BACK")
             time.sleep(1)
             tap("Quick check", exact=False, wait=1.5)
-            find("Matrix", scroll=0)          # the tabs stay
+            tabs()
             recall()
             fresh("I have never programmed")
             tap(lambda n: n.text.startswith("Start,"), wait=2)
